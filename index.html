@@ -655,7 +655,7 @@ let gcur='Design';
 $('tabs').innerHTML=Object.keys(GL).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===gcur}">${k}</button>`).join('');
 function gal(){const g=GL[gcur];$('evn').hidden=!g.ev;
  $('gal').style.setProperty('--ar',g.ar);$('gal').classList.toggle('mix',!!g.mix);
- $('gal').innerHTML=g.l.map(([f,c,r,st],i)=>`<button type="button" data-g="${i}"${r?` style="aspect-ratio:${r}"`:''} aria-label="Ampliar: ${esc(c)}"><img src="img/${f}${g.ev?'-t':''}.jpg" alt="${esc(c)}" loading="lazy">${st?`<span class="cb">Carrossel · ${st.length}</span>`:''}</button>`).join('');
+ $('gal').innerHTML=g.l.map(([f,c,r,st],i)=>`<button type="button" data-g="${i}"${r?` style="aspect-ratio:${r}"`:''} aria-label="Ampliar: ${esc(c)}"><img src="img/${f}${g.ev?'-t':''}.jpg" alt="${esc(c)}" loading="lazy">${st?`<span class="cb">${r==='9/16'?'Sequência':'Carrossel'} · ${st.length}</span>`:''}</button>`).join('');
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===gcur))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gcur=b.dataset.k;gal()}});
 $('gal').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const it=GL[gcur].l[+b.dataset.g];if(it[3]){openLb(it[3].map((f,k)=>({i:'img/'+f+'.jpg',c:it[1]+' · '+(k+1)+'/'+it[3].length})),0);return}openLb(GL[gcur].l.map(([f,c])=>({i:'img/'+f+(GL[gcur].ev?'-t':'')+'.jpg',c})),+b.dataset.g)});
