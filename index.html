@@ -610,7 +610,7 @@ const RS=[
 ];
 $('rg').innerHTML=RS.map((r,i)=>`<article class="rt${r.b?' blue':''}${r.w?' wide':''}"><span class="tg">${esc(r.tg)}</span><span class="n">${esc(r.n)}${r.u?`<small>${esc(r.u)}</small>`:''}</span><div class="bd"><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.ev?`<button type="button" data-ev="${i}">Ver evidências</button>`:''}</div></article>`).join('');
 $('rg').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const r=RS[+b.dataset.ev];openLb(r.ev.map(x=>({i:'img/cases/'+x+'.jpg',c:r.ec})),0)});
-$('logos').innerHTML='<span>Marcas, projetos e eventos que já passaram pela nossa mão</span>'+[['dmhub','DM Hub',40],['forttcon','FORTTCON',54],['octuspay','Octuspay',34],['hs','HS Consórcios',38],['embalagem','Embalagem Barata',46],['mlexp','Mercado Livre Experience',50],['map','Marketplace Experience',40],['fvst','Fevest Inspire',28],['preciarts','Preciarts',58],['fifi','Janela de Fifi',60]].map(([f,n,h])=>`<img src="img/logos/${f}.png" alt="${n}" style="--h:${h}px" loading="lazy">`).join('');
+$('logos').innerHTML='<span>Marcas, projetos e eventos que já passaram pela nossa mão</span>'+[['dmhub','DM Hub',40],['forttcon','FORTTCON',54],['octuspay','Octuspay',34],['hs','HS Consórcios',38],['embalagem','Embalagem Barata',46],['mlexp','Mercado Livre Experience',50],['map','Marketplace Experience',40],['fvst','Fevest Inspire',28],['preciarts','Preciarts',58],['fifi','Janela de Fifi',60],['dmcast','DM Cast',38],['dmmaker','DM Maker',52],['vms','Vitória Maria Sthel Advocacia',44],['caixinhas','Caixinhas do Alexandre',42]].map(([f,n,h])=>`<img src="img/logos/${f}.png" alt="${n}" style="--h:${h}px" loading="lazy">`).join('');
 
 /* ---------- vídeos ---------- */
 const VD=[
