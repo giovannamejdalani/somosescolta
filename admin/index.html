@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>escolta* | painel</title>
+<link rel="icon" href="../img/escolta-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--b:#0000ff;--g:#00ff00;--k:#0a0a0a;--w:#f3f3f1;--c:#161616;--l:#262626;--m:#9a9a9a;--r:#ff4d5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--k);color:var(--w);font:15px/1.5 "Open Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px 22px;background:rgba(10,10,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--l)}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}.logo b{color:var(--g)}
+.logo small{font-weight:600;font-size:13px;color:var(--m);margin-left:8px;letter-spacing:0}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--b);color:#fff;font-weight:700;white-space:nowrap}
+.btn:hover{filter:brightness(1.15)}
+.btn.g{background:var(--g);color:var(--k)}
+.btn.o{background:transparent;border:1.5px solid var(--l);color:var(--w)}
+.btn.o:hover{border-color:var(--m)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 140px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px}
+.muted{color:var(--m)}
+/* login */
+.login{max-width:560px;margin:8vh auto;padding:0 22px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:26px}
+.login ol{padding-left:20px;margin:14px 0 20px;color:#cfcfcf}
+.login li{margin:6px 0}
+.login code{background:#222;padding:1px 6px;border-radius:6px;font-size:13px}
+.field{display:block;margin:14px 0}
+.field span{display:block;font-size:13px;font-weight:600;color:var(--m);margin-bottom:6px}
+.in{width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--l);background:#0f0f0f}
+.in:focus{border-color:var(--b);outline:none}
+.err{color:var(--r);font-weight:600;margin-top:10px}
+/* tabs + toolbar */
+.tabs{display:flex;gap:8px;margin:22px 0 18px}
+.tabs button{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--l);background:transparent;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--w);color:var(--k);border-color:var(--w)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px;border:1.5px dashed #333;border-radius:16px;margin-bottom:22px}
+.bar.drag{border-color:var(--g);background:rgba(0,255,0,.05)}
+.bar select{min-height:42px;border-radius:12px;border:1.5px solid var(--l);background:#0f0f0f;padding:0 12px}
+.bar .hint{flex-basis:100%;font-size:13px;color:var(--m)}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.it{background:var(--c);border:1px solid var(--l);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.it.new{border-color:var(--g)}
+.it.over{border-color:var(--b);transform:scale(1.02)}
+.it.dragging{opacity:.35}
+.th{position:relative;background:#0d0d0d;aspect-ratio:4/5;cursor:grab}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:8px;left:8px;background:rgba(10,10,10,.78);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px}
+.tag.n{left:auto;right:8px;background:var(--g);color:var(--k)}
+.pos{position:absolute;bottom:8px;left:8px;background:rgba(10,10,10,.78);font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px}
+.bd{padding:12px;display:flex;flex-direction:column;gap:10px}
+.bd .in{min-height:38px;padding:7px 10px;font-size:14px;border-radius:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.ib{flex:1;min-width:38px;min-height:36px;border-radius:10px;border:1.5px solid var(--l);background:transparent;font-weight:700;font-size:13px;padding:0 8px}
+.ib:hover{border-color:var(--m)}
+.ib.on{background:var(--w);color:var(--k);border-color:var(--w)}
+.ib.del:hover{border-color:var(--r);color:var(--r)}
+.slides{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sl{position:relative;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:#0d0d0d}
+.sl img{width:100%;height:100%;object-fit:cover}
+.sl .sx{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;background:rgba(0,0,0,.7)}
+.sl .sx button{flex:1;border:0;background:transparent;color:#fff;font-weight:800;font-size:12px;padding:3px 0}
+.sl .sx button:hover{color:var(--g)}
+.sl .sn{position:absolute;top:4px;left:4px;font-size:10px;font-weight:800;background:rgba(0,0,0,.7);padding:1px 6px;border-radius:99px}
+.addsl{aspect-ratio:4/5;border-radius:8px;border:1.5px dashed #444;background:transparent;color:var(--m);font-weight:800;font-size:20px}
+/* publish dock */
+.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 20px;border-radius:999px;background:#1d1d1d;border:1px solid #333;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:calc(100% - 24px)}
+.dock .msg{font-weight:600;font-size:14px}
+.dock .msg b{color:var(--g)}
+.toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:40;padding:12px 20px;border-radius:14px;background:var(--g);color:var(--k);font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px)}
+.toast.bad{background:var(--r);color:#fff}
+.busy{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.7);font-weight:700;font-size:17px}
+.busy div{display:flex;align-items:center;gap:14px;background:var(--c);border:1px solid var(--l);padding:20px 26px;border-radius:16px}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid #333;border-top-color:var(--g);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{padding:40px;text-align:center;color:var(--m);border:1px dashed #333;border-radius:16px}
+@media(max-width:600px){.top{padding:12px 14px;gap:8px}.top .hide-s{display:none}.wrap{padding:18px 14px 140px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.bd{padding:9px}.dock{padding:8px 8px 8px 14px}.dock .msg{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo">escolta<b>*</b><small>painel</small></div>
+ <div class="sp"></div>
+ <a class="btn o hide-s" href="../" target="_blank" rel="noopener">Ver site</a>
+ <button class="btn o" id="out" hidden>Sair</button>
+</header>
+
+<section class="login" id="login" hidden>
+ <div class="card">
+  <h1>Entrar no painel</h1>
+  <p class="muted">O painel salva suas mudanças direto no GitHub do site. Pra isso, ele precisa de uma chave de acesso sua (só precisa fazer uma vez neste aparelho).</p>
+  <ol>
+   <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"><b>este link do GitHub</b></a> (logada na sua conta).</li>
+   <li>Em <b>Token name</b>, coloque <code>painel escolta</code>. Em <b>Expiration</b>, escolha <b>No expiration</b> ou 1 ano.</li>
+   <li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha <code>somosescolta</code>.</li>
+   <li>Em <b>Permissions → Repository permissions</b>, ache <b>Contents</b> e mude pra <b>Read and write</b>.</li>
+   <li>Clique em <b>Generate token</b>, copie a chave e cole aqui embaixo.</li>
+  </ol>
+  <label class="field"><span>Chave de acesso (token)</span><input class="in" id="tok" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+  <button class="btn g" id="enter">Entrar</button>
+  <div class="err" id="lerr" role="alert"></div>
+ </div>
+</section>
+
+<main class="wrap" id="app" hidden>
+ <h1>Trabalhos do site</h1>
+ <p class="muted">Adicione, troque a ordem, edite legendas ou apague. Nada vai pro ar até você clicar em <b>Publicar</b>.</p>
+ <div class="tabs" id="tabs" role="tablist"></div>
+ <div class="bar" id="bar">
+  <button class="btn" id="addb">+ Adicionar imagens</button>
+  <select id="mode" aria-label="Como adicionar">
+   <option value="sep">Cada imagem vira um item</option>
+   <option value="car">Todas juntas = 1 carrossel</option>
+  </select>
+  <select id="where" aria-label="Onde adicionar">
+   <option value="top">No começo</option>
+   <option value="end">No final</option>
+  </select>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+  <div class="hint" id="hint">Dica: você também pode arrastar as imagens pra cá. Pra mudar a ordem, arraste os cards ou use as setas.</div>
+ </div>
+ <div class="grid" id="grid"></div>
+</main>
+
+<div class="dock" id="dock" hidden>
+ <div class="msg" id="dmsg"></div>
+ <button class="btn o" id="undo">Descartar</button>
+ <button class="btn g" id="pub">Publicar</button>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="busy" id="busy" hidden><div><span class="spin"></span><span id="bmsg">Publicando…</span></div></div>
+
+<script>
+const OWNER='giovannamejdalani',REPO='somosescolta',BR='main',API='https://api.github.com',RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOK='';try{TOK=localStorage.getItem('esc_tok')||''}catch(e){}
+let DATA=null,ORIG='',tab='design',files={},previews={},dragI=null;
+const TABS={design:'Design',eventos:'Eventos'};
+
+function toast(m,bad){const t=$('toast');t.textContent=m;t.className='toast'+(bad?' bad':'');t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,bad?7000:4000)}
+function busy(m){$('busy').hidden=!m;if(m)$('bmsg').textContent=m}
+async function gh(path,opt={}){
+ const r=await fetch(API+path,{...opt,headers:{Authorization:'Bearer '+TOK,Accept:opt.accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+ if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const er=new Error(m||('HTTP '+r.status));er.status=r.status;throw er}
+ return opt.accept==='application/vnd.github.raw+json'?r.text():r.json()}
+
+/* ---------- login ---------- */
+async function boot(){
+ if(!TOK){$('login').hidden=false;$('app').hidden=true;$('out').hidden=true;return}
+ busy('Carregando…');
+ try{
+  const repo=await gh(`/repos/${OWNER}/${REPO}`);
+  if(!repo.permissions||!repo.permissions.push)throw Object.assign(new Error('Essa chave não tem permissão de escrita (Contents: Read and write).'),{status:403});
+  await load();
+  $('login').hidden=true;$('app').hidden=false;$('out').hidden=false;render();
+ }catch(e){
+  $('login').hidden=false;$('app').hidden=true;
+  $('lerr').textContent=e.status===401?'Essa chave não funcionou. Confere se copiou inteira e se não expirou.':e.status===404?'A chave não tem acesso ao repositório somosescolta. Confere o passo 3.':('Não deu pra entrar: '+e.message);
+ }finally{busy(false)}}
+async function load(){
+ const txt=await gh(`/repos/${OWNER}/${REPO}/contents/data/site.json?ref=${BR}&t=${Date.now()}`,{accept:'application/vnd.github.raw+json'});
+ DATA=JSON.parse(txt);DATA.design=DATA.design||[];DATA.eventos=DATA.eventos||[];ORIG=JSON.stringify(DATA);files={};previews={}}
+$('enter').onclick=()=>{const v=$('tok').value.trim();if(!v){$('lerr').textContent='Cole a chave primeiro.';return}TOK=v;try{localStorage.setItem('esc_tok',v)}catch(e){}$('lerr').textContent='';boot()};
+$('tok').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
+$('out').onclick=()=>{if(dirty()&&!confirm('Você tem mudanças não publicadas. Sair mesmo assim?'))return;try{localStorage.removeItem('esc_tok')}catch(e){}TOK='';DATA=null;$('tok').value='';boot()};
+
+/* ---------- helpers ---------- */
+const dirty=()=>DATA&&JSON.stringify(DATA)!==ORIG;
+const src=(k,thumb)=>previews[k]||(RAW+'img/'+k+(thumb?'-t':'')+'.jpg');
+function updDock(){const d=dirty();$('dock').hidden=!d;
+ if(d){const n=Object.keys(files).filter(p=>!p.endsWith('-t.jpg')).length;$('dmsg').innerHTML=`Mudanças não publicadas${n?` · <b>${n} ${n>1?'imagens novas':'imagem nova'}</b>`:''}`}}
+addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- render ---------- */
+function render(){
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-t="${k}" aria-pressed="${k===tab}">${v} <span class="muted">(${DATA[k].length})</span></button>`).join('');
+ $('mode').hidden=tab!=='design';
+ const L=DATA[tab],g=$('grid');
+ if(!L.length){g.innerHTML='<div class="empty">Nada aqui ainda. Clique em “+ Adicionar imagens”.</div>';updDock();return}
+ g.innerHTML=L.map((x,i)=>{
+  const isCar=x.slides&&x.slides.length>1,isNew=!!previews[x.img];
+  const ar=tab==='design'&&x.fmt==='story'&&!isCar?'9/16':'4/5';
+  const tg=tab==='eventos'?'Evento':isCar?`Carrossel · ${x.slides.length}`:x.fmt==='story'?'Story':'Post';
+  let h=`<article class="it${isNew?' new':''}" draggable="true" data-i="${i}">
+  <div class="th" style="aspect-ratio:${ar}"><img src="${esc(src(x.img,tab==='eventos'))}" alt="" loading="lazy"><span class="tag">${tg}</span>${isNew?'<span class="tag n">novo</span>':''}<span class="pos">${i+1}º</span></div>
+  <div class="bd"><input class="in" data-cap="${i}" value="${esc(x.cap)}" placeholder="Legenda (aparece ao ampliar)" aria-label="Legenda">`;
+  if(tab==='design'&&!isCar)h+=`<div class="row"><button class="ib${x.fmt!=='story'?' on':''}" data-fmt="post" data-i="${i}">Post</button><button class="ib${x.fmt==='story'?' on':''}" data-fmt="story" data-i="${i}">Story</button></div>`;
+  if(isCar)h+=`<div class="slides">${x.slides.map((s,j)=>`<div class="sl"><img src="${esc(src(s))}" alt="" loading="lazy"><span class="sn">${j+1}</span><div class="sx"><button data-sl="${i},${j},-1" aria-label="Mover slide pra trás">◀</button><button data-sl="${i},${j},0" aria-label="Remover slide">✕</button><button data-sl="${i},${j},1" aria-label="Mover slide pra frente">▶</button></div></div>`).join('')}<button class="addsl" data-adds="${i}" aria-label="Adicionar slide">+</button></div>`;
+  h+=`<div class="row"><button class="ib" data-mv="${i},-1" aria-label="Mover pra trás">◀</button><button class="ib" data-mv="${i},top" aria-label="Mover pro começo">⇤ 1º</button><button class="ib" data-mv="${i},1" aria-label="Mover pra frente">▶</button><button class="ib del" data-del="${i}" aria-label="Apagar">Apagar</button></div></div></article>`;
+  return h}).join('');
+ updDock()}
+
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render()}};
+$('grid').addEventListener('input',e=>{const c=e.target.dataset.cap;if(c!=null){DATA[tab][+c].cap=e.target.value;updDock()}});
+$('grid').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const L=DATA[tab];
+ if(b.dataset.fmt){L[+b.dataset.i].fmt=b.dataset.fmt;render();return}
+ if(b.dataset.mv){const[i,d]=b.dataset.mv.split(',');const k=+i;const[it]=L.splice(k,1);const to=d==='top'?0:Math.max(0,Math.min(L.length,k+ +d));L.splice(to,0,it);render();return}
+ if(b.dataset.del){const i=+b.dataset.del;if(!confirm('Apagar este item do site?'))return;L.splice(i,1);render();return}
+ if(b.dataset.sl){const[i,j,d]=b.dataset.sl.split(',').map(Number),S=L[i].slides;
+  if(d===0){if(!confirm('Remover este slide?'))return;S.splice(j,1);if(S.length===1){L[i]={img:S[0],cap:L[i].cap,fmt:'post'}}else L[i].img=S[0]}
+  else{const t=j+d;if(t<0||t>=S.length)return;[S[j],S[t]]=[S[t],S[j]];L[i].img=S[0]}
+  render();return}
+ if(b.dataset.adds!=null){pickFor={slide:+b.dataset.adds};$('file').click()}});
+/* drag to reorder */
+$('grid').addEventListener('dragstart',e=>{const a=e.target.closest('.it');if(!a)return;dragI=+a.dataset.i;a.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','x')}catch(_){}});
+$('grid').addEventListener('dragend',()=>{dragI=null;document.querySelectorAll('.it').forEach(x=>x.classList.remove('dragging','over'))});
+$('grid').addEventListener('dragover',e=>{if(dragI==null)return;const a=e.target.closest('.it');if(!a)return;e.preventDefault();document.querySelectorAll('.it.over').forEach(x=>x!==a&&x.classList.remove('over'));a.classList.add('over')});
+$('grid').addEventListener('drop',e=>{if(dragI==null)return;const a=e.target.closest('.it');if(!a)return;e.preventDefault();const to=+a.dataset.i,L=DATA[tab];const[it]=L.splice(dragI,1);L.splice(to,0,it);dragI=null;render()});
+
+/* ---------- upload ---------- */
+let pickFor=null;
+$('addb').onclick=()=>{pickFor=null;$('file').click()};
+$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)await addFiles(fs,pickFor);pickFor=null};
+const bar=$('bar');
+['dragenter','dragover'].forEach(t=>bar.addEventListener(t,e=>{if(dragI!=null)return;e.preventDefault();bar.classList.add('drag')}));
+['dragleave','drop'].forEach(t=>bar.addEventListener(t,()=>bar.classList.remove('drag')));
+bar.addEventListener('drop',e=>{if(dragI!=null)return;e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type));if(fs.length)addFiles(fs,null)});
+
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`}
+async function toJpeg(file,maxW,maxH){
+ const bmp=await createImageBitmap(file);let w=bmp.width,h=bmp.height;const s=Math.min(1,maxW/w,maxH/h);w=Math.round(w*s);h=Math.round(h*s);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,w,h);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));const ratio=bmp.height/bmp.width;bmp.close&&bmp.close();
+ const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
+ return{b64,url:URL.createObjectURL(blob),ratio}}
+async function addFiles(fs,target){
+ busy('Preparando imagens…');
+ try{
+  const keys=[];let ratio=1;
+  for(let n=0;n<fs.length;n++){
+   const key=`u/${stamp()}-${Math.random().toString(36).slice(2,6)}`;
+   const full=await toJpeg(fs[n],1600,2000);files[`img/${key}.jpg`]=full.b64;previews[key]=full.url;
+   if(tab==='eventos'){const t=await toJpeg(fs[n],700,900);files[`img/${key}-t.jpg`]=t.b64}
+   keys.push({key,ratio:full.ratio})}
+  const L=DATA[tab];
+  if(target&&target.slide!=null){L[target.slide].slides.push(...keys.map(k=>k.key))}
+  else{
+   let items;
+   if(tab==='eventos')items=keys.map(k=>({img:k.key,cap:'Eventos'}));
+   else if($('mode').value==='car'&&keys.length>1)items=[{img:keys[0].key,cap:'Carrossel',fmt:'post',slides:keys.map(k=>k.key)}];
+   else items=keys.map(k=>({img:k.key,cap:'',fmt:k.ratio>1.5?'story':'post'}));
+   if($('where').value==='top')L.unshift(...items);else L.push(...items)}
+  render();toast(`${fs.length>1?fs.length+' imagens adicionadas':'Imagem adicionada'}. Agora é só clicar em Publicar.`);
+ }catch(e){toast('Não consegui abrir uma das imagens. Use JPG ou PNG.',true)}finally{busy(false)}}
+
+/* ---------- publish ---------- */
+$('undo').onclick=async()=>{if(!confirm('Descartar todas as mudanças não publicadas?'))return;busy('Recarregando…');try{await load();render()}finally{busy(false)}};
+$('pub').onclick=async()=>{
+ busy('Publicando…');
+ try{
+  // keep only files still referenced
+  const used=new Set();for(const k of ['design','eventos'])DATA[k].forEach(x=>{used.add(x.img);(x.slides||[]).forEach(s=>used.add(s))});
+  const P=`/repos/${OWNER}/${REPO}/git`;
+  const ref=await gh(`${P}/ref/heads/${BR}`),head=ref.object.sha,cm=await gh(`${P}/commits/${head}`);
+  const tree=[];let n=0;const todo=Object.entries(files).filter(([p])=>used.has(p.slice(4).replace(/(-t)?\.jpg$/,'')));
+  for(const[p,b64]of todo){n++;$('bmsg').textContent=`Enviando imagens… ${n}/${todo.length}`;const bl=await gh(`${P}/blobs`,{method:'POST',body:JSON.stringify({content:b64,encoding:'base64'})});tree.push({path:p,mode:'100644',type:'blob',sha:bl.sha})}
+  $('bmsg').textContent='Salvando…';
+  const js=JSON.stringify(DATA,null,1)+'\n';
+  const jb=await gh(`${P}/blobs`,{method:'POST',body:JSON.stringify({content:js,encoding:'utf-8'})});tree.push({path:'data/site.json',mode:'100644',type:'blob',sha:jb.sha});
+  const nt=await gh(`${P}/trees`,{method:'POST',body:JSON.stringify({base_tree:cm.tree.sha,tree})});
+  const nc=await gh(`${P}/commits`,{method:'POST',body:JSON.stringify({message:'Painel: atualiza trabalhos'+(todo.length?` (+${todo.filter(([p])=>!p.endsWith('-t.jpg')).length} imagens)`:''),tree:nt.sha,parents:[head]})});
+  await gh(`${P}/refs/heads/${BR}`,{method:'PATCH',body:JSON.stringify({sha:nc.sha})});
+  ORIG=JSON.stringify(DATA);files={};render();
+  toast('Publicado! O site atualiza sozinho em 1 ou 2 minutos.');
+ }catch(e){toast('Não deu pra publicar: '+e.message+'. Suas mudanças continuam aqui, tenta de novo.',true)}
+ finally{busy(false)}};
+boot();
+</script>
+</body>
+</html>

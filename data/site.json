@@ -1,0 +1,182 @@
+{
+ "design": [
+  {
+   "img": "car-esc-1",
+   "cap": "Carrossel, Aperta o esc*",
+   "fmt": "post",
+   "slides": [
+    "car-esc-1",
+    "car-esc-2",
+    "car-esc-3",
+    "car-esc-4",
+    "car-esc-5"
+   ]
+  },
+  {
+   "img": "arte-ganhar",
+   "cap": "Carrossel, ganhar dinheiro nas redes",
+   "fmt": "post"
+  },
+  {
+   "img": "story-4",
+   "cap": "Story, quadro em destaque",
+   "fmt": "story"
+  },
+  {
+   "img": "arte-diferenca",
+   "cap": "Post, briefing x roteiro",
+   "fmt": "post"
+  },
+  {
+   "img": "story-link",
+   "cap": "Story, link de produto",
+   "fmt": "story"
+  },
+  {
+   "img": "arte-cursos",
+   "cap": "Post, cursos com certificado",
+   "fmt": "post"
+  },
+  {
+   "img": "story-6",
+   "cap": "Story, acabamento premium",
+   "fmt": "story"
+  },
+  {
+   "img": "arte-gato",
+   "cap": "Post, perfil pessoal x empresa",
+   "fmt": "post"
+  },
+  {
+   "img": "story-7",
+   "cap": "Story, envio e embalagem",
+   "fmt": "story"
+  },
+  {
+   "img": "arte-plinio",
+   "cap": "Post, mascote da marca",
+   "fmt": "post"
+  },
+  {
+   "img": "story-moldura",
+   "cap": "Story, molduras",
+   "fmt": "story"
+  },
+  {
+   "img": "arte-onde",
+   "cap": "Post, onde estamos",
+   "fmt": "post"
+  },
+  {
+   "img": "antes-depois",
+   "cap": "Story, antes e depois",
+   "fmt": "story"
+  }
+ ],
+ "eventos": [
+  {
+   "img": "ev/06",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/08",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/09",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/13",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/10",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/07",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/11",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/12",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/20",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/26",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/24",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/23",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/25",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/27",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/28",
+   "cap": "Eventos"
+  },
+  {
+   "img": "ev/05",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/01",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/03",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/02",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/04",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/17",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/18",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/15",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/14",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/16",
+   "cap": "DM Hub, estúdio e conteúdo"
+  },
+  {
+   "img": "ev/19",
+   "cap": "DM Hub, estúdio e conteúdo"
+  }
+ ]
+}
