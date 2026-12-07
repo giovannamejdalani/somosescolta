@@ -13,6 +13,93 @@
    ]
   },
   {
+   "img": "u/20261207-155730-nm1z",
+   "cap": "",
+   "fmt": "story"
+  },
+  {
+   "img": "u/20261207-155722-m38d",
+   "cap": "",
+   "fmt": "story"
+  },
+  {
+   "img": "u/20261207-155711-66pj",
+   "cap": "Sequência de Stories",
+   "fmt": "post",
+   "slides": [
+    "u/20261207-155711-66pj",
+    "u/20261207-155711-yxlr"
+   ]
+  },
+  {
+   "img": "u/20261207-155646-obyt",
+   "cap": "Sequência de Stories",
+   "fmt": "post",
+   "slides": [
+    "u/20261207-155646-obyt",
+    "u/20261207-155646-ggef",
+    "u/20261207-155646-rykq",
+    "u/20261207-155646-ws13",
+    "u/20261207-155646-vdxk",
+    "u/20261207-155646-ubhr",
+    "u/20261207-155646-8btd"
+   ]
+  },
+  {
+   "img": "u/20261207-155617-gc0m",
+   "cap": "Sequência de Stories",
+   "fmt": "post",
+   "slides": [
+    "u/20261207-155617-gc0m",
+    "u/20261207-155617-pvkn",
+    "u/20261207-155618-i3kb",
+    "u/20261207-155618-cm62",
+    "u/20261207-155618-5tut"
+   ]
+  },
+  {
+   "img": "u/20261207-155608-zned",
+   "cap": "Carrossel",
+   "fmt": "post",
+   "slides": [
+    "u/20261207-155608-zned",
+    "u/20261207-155608-sbn1",
+    "u/20261207-155608-r7p7",
+    "u/20261207-155609-moyf",
+    "u/20261207-155609-mf7d",
+    "u/20261207-155609-ij9w",
+    "u/20261207-155609-90k7",
+    "u/20261207-155609-izlr"
+   ]
+  },
+  {
+   "img": "u/20261207-155556-qgt0",
+   "cap": "Carrossel",
+   "fmt": "post",
+   "slides": [
+    "u/20261207-155556-qgt0",
+    "u/20261207-155556-qkcx",
+    "u/20261207-155556-1yym",
+    "u/20261207-155556-q04m",
+    "u/20261207-155556-5fz7",
+    "u/20261207-155556-93lf",
+    "u/20261207-155556-nbll",
+    "u/20261207-155556-2l4f"
+   ]
+  },
+  {
+   "img": "u/20261207-155538-iozy",
+   "cap": "Carrossel",
+   "fmt": "post",
+   "slides": [
+    "u/20261207-155538-iozy",
+    "u/20261207-155538-6113",
+    "u/20261207-155538-va80",
+    "u/20261207-155538-oyfl",
+    "u/20261207-155538-qmjz"
+   ]
+  },
+  {
    "img": "arte-ganhar",
    "cap": "Arte",
    "fmt": "post"
@@ -20,6 +107,11 @@
   {
    "img": "story-4",
    "cap": "Story, quadro em destaque",
+   "fmt": "story"
+  },
+  {
+   "img": "story-6",
+   "cap": "Story, acabamento premium",
    "fmt": "story"
   },
   {
@@ -36,11 +128,6 @@
    "img": "arte-cursos",
    "cap": "Post, cursos com certificado",
    "fmt": "post"
-  },
-  {
-   "img": "story-6",
-   "cap": "Story, acabamento premium",
-   "fmt": "story"
   },
   {
    "img": "arte-gato",
@@ -61,11 +148,6 @@
    "img": "story-moldura",
    "cap": "Story, molduras",
    "fmt": "story"
-  },
-  {
-   "img": "arte-onde",
-   "cap": "Post, onde estamos",
-   "fmt": "post"
   },
   {
    "img": "antes-depois",
