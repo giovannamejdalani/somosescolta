@@ -85,7 +85,7 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
 .busy div{display:flex;align-items:center;gap:14px;background:var(--c);border:1px solid var(--l);padding:20px 26px;border-radius:16px}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid #333;border-top-color:var(--g);animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.mg{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:12px;background:rgba(0,255,0,.18);border:3px dashed var(--g);color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.6)}.it.mergeto .mg{display:grid}.it.mergeto{border-color:var(--g)}.empty{padding:40px;text-align:center;color:var(--m);border:1px dashed #333;border-radius:16px}
+.mg{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:12px;background:rgba(0,255,0,.18);border:3px dashed var(--g);color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.6)}.it.mergeto .mg{display:grid}.it.mergeto{border-color:var(--g)}.txg{display:block!important;max-width:860px}.sec{font-size:22px;letter-spacing:-.02em;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--l)}.tx{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px 14px;margin:0 0 10px}.tx.ch{border-color:var(--g)}.txh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--m);margin-bottom:6px}.txh .ib{flex:none;min-height:30px;font-size:12px}.ce{outline:none;border-radius:8px;padding:6px 8px;margin:-6px -8px;line-height:1.45}.ce:focus{background:#0f0f0f;box-shadow:0 0 0 2px var(--b)}.ce.t-H1,.ce.t-H2{font-size:24px;font-weight:800;letter-spacing:-.02em}.ce.t-H3{font-size:18px;font-weight:700}.ce mark{background:var(--g);color:var(--k)}.ce kbd{border:1px solid #555;border-radius:4px;padding:0 4px}.empty{padding:40px;text-align:center;color:var(--m);border:1px dashed #333;border-radius:16px}
 @media(max-width:600px){.top{padding:12px 14px;gap:8px}.top .hide-s{display:none}.wrap{padding:18px 14px 140px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.bd{padding:9px}.dock{padding:8px 8px 8px 14px}.dock .msg{font-size:12px}}
 </style>
 </head>
@@ -157,14 +157,16 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
 <div class="busy" id="busy" hidden><div><span class="spin"></span><span id="bmsg">Publicando…</span></div></div>
 
 <script>
-const VER='6';
+const VER='7';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof dirty==='function'&&dirty()))location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
 const OWNER='giovannamejdalani',REPO='somosescolta',BR='main',API='https://api.github.com',RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/`;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOK='';try{TOK=localStorage.getItem('esc_tok')||''}catch(e){}
 let DATA=null,ORIG='',tab='design',files={},previews={},dragI=null;
-const TABS={design:'Design',eventos:'Eventos'};
+const TABS={design:'Design',eventos:'Eventos',textos:'Textos do site'};
+const SECN={topo:'Topo (primeira tela)',hub:'Somos um hub',servicos:'Teclado (oculto no site)',planos:'Planos',resultados:'Resultados',trabalhos:'Trabalhos',depoimentos:'Depoimentos',como:'Escoltando a sua marca',sites:'Quer um site como esse?',contato:'Rodapé / contato'};
+let TX=null;
 
 function toast(m,bad){const t=$('toast');t.textContent=m;t.className='toast'+(bad?' bad':'');t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,bad?7000:4000)}
 function busy(m){$('busy').hidden=!m;if(m)$('bmsg').textContent=m}
@@ -224,7 +226,8 @@ $('out').onclick=()=>{if(dirty()&&!confirm('Você tem mudanças não publicadas.
 
 async function load(){
  const txt=await gh(`/repos/${OWNER}/${REPO}/contents/data/site.json?ref=${BR}&t=${Date.now()}`,{accept:'application/vnd.github.raw+json'});
- DATA=JSON.parse(txt);DATA.design=DATA.design||[];DATA.eventos=DATA.eventos||[];ORIG=JSON.stringify(DATA);files={};previews={}}
+ DATA=JSON.parse(txt);DATA.design=DATA.design||[];DATA.eventos=DATA.eventos||[];DATA.textos=DATA.textos||{};ORIG=JSON.stringify(DATA);files={};previews={};
+ try{const h=await gh(`/repos/${OWNER}/${REPO}/contents/index.html?ref=${BR}&t=${Date.now()}`,{accept:'application/vnd.github.raw+json'});const doc=new DOMParser().parseFromString(h,'text/html');TX=[...doc.querySelectorAll('[data-e]')].map(el=>({k:el.dataset.e,t:el.tagName,html:el.innerHTML.trim()}))}catch(e){TX=[]}}
 /* ---------- helpers ---------- */
 const dirty=()=>DATA&&JSON.stringify(DATA)!==ORIG;
 const src=(k,thumb)=>previews[k]||(RAW+'img/'+k+(thumb?'-t':'')+'.jpg');
@@ -234,8 +237,9 @@ addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue
 
 /* ---------- render ---------- */
 function render(){
- $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-t="${k}" aria-pressed="${k===tab}">${v} <span class="muted">(${DATA[k].length})</span></button>`).join('');
- $('mode').hidden=tab!=='design';
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-t="${k}" aria-pressed="${k===tab}">${v} <span class="muted">${Array.isArray(DATA[k])?'('+DATA[k].length+')':''}</span></button>`).join('');
+ $('mode').hidden=tab!=='design';$('bar').hidden=tab==='textos';$('grid').classList.toggle('txg',tab==='textos');
+ if(tab==='textos'){renderTx();updDock();return}
  const L=DATA[tab],g=$('grid');
  if(!L.length){g.innerHTML='<div class="empty">Nada aqui ainda. Clique em “+ Adicionar imagens”.</div>';updDock();return}
  g.innerHTML=L.map((x,i)=>{
@@ -254,7 +258,7 @@ function render(){
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render()}};
 $('grid').addEventListener('input',e=>{const c=e.target.dataset.cap;if(c!=null){DATA[tab][+c].cap=e.target.value;updDock()}});
 $('grid').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const L=DATA[tab];
+ const b=e.target.closest('button');if(!b)return;if(b.dataset.rst){delete DATA.textos[b.dataset.rst];renderTx();updDock();return}const L=DATA[tab];
  if(b.dataset.fmt){L[+b.dataset.i].fmt=b.dataset.fmt;render();return}
  if(b.dataset.mv){const[i,d]=b.dataset.mv.split(',');const k=+i;const[it]=L.splice(k,1);const to=d==='top'?0:Math.max(0,Math.min(L.length,k+ +d));L.splice(to,0,it);render();return}
  if(b.dataset.del){const i=+b.dataset.del;if(!confirm('Apagar este item do site?'))return;L.splice(i,1);render();return}
@@ -280,6 +284,26 @@ $('grid').addEventListener('drop',e=>{if(dragI==null)return;const a=e.target.clo
  const to=+a.dataset.i,L=DATA[tab];
  if(tab==='design'&&to!==dragI){merge(dragI,to);dragI=null;clearDrop();render();toast('Juntei! Confira a ordem dos slides.');return}
  const[it]=L.splice(dragI,1);L.splice(to,0,it);dragI=null;render()});
+
+
+/* ---------- textos ---------- */
+const OKT=new Set(['B','STRONG','I','EM','BR','SPAN','MARK','A','KBD','SMALL']);
+function clean(html){const d=document.createElement('div');d.innerHTML=html;
+ (function w(n){[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!OKT.has(c.tagName)){w(c);c.replaceWith(...c.childNodes);return}
+  [...c.attributes].forEach(a=>{if(!(a.name==='class'||(c.tagName==='A'&&(a.name==='href'||a.name==='target'||a.name==='rel'))||(c.tagName==='SPAN'&&a.name==='style')))c.removeAttribute(a.name)});w(c)}else if(c.nodeType!==3)c.remove()})})(d);
+ return d.innerHTML.replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()}
+const TL={H1:'Título principal',H2:'Título',H3:'Subtítulo',P:'Texto',LI:'Item de lista'};
+function renderTx(){const g=$('grid');
+ if(!TX||!TX.length){g.innerHTML='<div class="empty">Não consegui carregar os textos agora. Recarregue a página.</div>';return}
+ let cur='',h='<p class="muted" style="grid-column:1/-1;margin:0 0 4px">Clique no texto e edite direto. Negrito: selecione e aperte Ctrl+B. As mudanças só vão pro ar quando você clicar em Publicar.</p>';
+ TX.forEach(x=>{const sec=x.k.replace(/-\d+$/,'');if(sec!==cur){cur=sec;h+=`<h2 class="sec">${esc(SECN[sec]||sec)}</h2>`}
+  const ov=DATA.textos[x.k]!=null;
+  h+=`<div class="tx${ov?' ch':''}"><div class="txh"><span>${TL[x.t]||'Texto'}</span>${ov?`<button class="ib" data-rst="${x.k}">Voltar ao original</button>`:''}</div><div class="ce t-${x.t}" contenteditable="true" spellcheck="true" data-k="${x.k}">${ov?DATA.textos[x.k]:x.html}</div></div>`});
+ g.innerHTML=h}
+$('grid').addEventListener('input',e=>{const c=e.target.closest('.ce');if(!c)return;const x=TX.find(t=>t.k===c.dataset.k);const v=clean(c.innerHTML);
+ if(v===clean(x.html))delete DATA.textos[x.k];else DATA.textos[x.k]=v;const box=c.closest('.tx'),on=DATA.textos[x.k]!=null;box.classList.toggle('ch',on);const hd=box.querySelector('.txh');let rb=hd.querySelector('[data-rst]');if(on&&!rb)hd.insertAdjacentHTML('beforeend',`<button class="ib" data-rst="${x.k}">Voltar ao original</button>`);if(!on&&rb)rb.remove();updDock()});
+$('grid').addEventListener('paste',e=>{if(!e.target.closest('.ce'))return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+$('grid').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.ce');if(c&&e.key==='Enter'&&!/^(P|LI)$/.test(TX.find(t=>t.k===c.dataset.k).t)){e.preventDefault()}});
 
 /* ---------- upload ---------- */
 let pickFor=null;
