@@ -39,6 +39,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.o{background:transparent;box-shadow:inset 0 0 0 2px currentColor}
 svg.ic{width:1em;height:1em;fill:currentColor}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.gal{--gh:clamp(220px,24vw,330px);display:grid!important;grid-template-columns:none!important;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 14px;scrollbar-width:thin;cursor:grab;user-select:none}
+.gal.drag{cursor:grabbing;scroll-snap-type:none}.gal.drag button{pointer-events:none}
+.gal .gr{display:flex;gap:12px;width:max-content}
+.gal .gr button{flex:none;height:var(--gh);width:auto;margin:0;scroll-snap-align:start}
+.hs{display:flex!important;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 6px 26px;scrollbar-width:none;cursor:grab;user-select:none;columns:auto!important;max-width:none!important}
+.hs::-webkit-scrollbar{display:none}.hs.drag{cursor:grabbing;scroll-snap-type:none}
+.hs>article{flex:0 0 min(380px,82vw);margin:0!important;scroll-snap-align:start}
+.dep .top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.dep .arrows button{background:#fff}
+@media(max-width:600px){.gal{--gh:200px}}
 </style>
 </head>
 <body>
@@ -69,7 +79,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 </style>
 <nav class="nav" id="nav" aria-label="Principal">
  <a class="logo" href="#topo" aria-label="escolta, início"><svg viewBox="-168 -52 290 104" aria-hidden="true"><use href="#emb"/></svg><span>escolta<b>*</b></span></a>
- <ul><li><a href="#servicos">Serviços</a></li><li><a href="#planos">Planos</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#trabalhos">Trabalhos</a></li><li><a href="#como">Como funciona</a></li></ul>
+ <ul><li><a href="#planos">Planos</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#trabalhos">Trabalhos</a></li><li><a href="#como">Como funciona</a></li></ul>
  <a class="btn" href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Vim%20pelo%20site%20e%20quero%20conversar." target="_blank" rel="noopener">Fale com a gente</a>
 </nav>
 
@@ -186,7 +196,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .out li{background:var(--w);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:600}
 @media(max-width:860px){.svc .head,.out{grid-template-columns:1fr}.kb{grid-template-columns:repeat(2,minmax(0,1fr))}.kb .key,.kb .key.w4,.kb .key.w5,.kb .key.w7{grid-column:span 1}}
 </style>
-<section class="svc" id="servicos">
+<section class="svc" id="servicos" hidden style="display:none">
  <div class="wrap">
   <div class="head"><h2 class="h2">O teclado da escolta<span style="color:var(--b)">*</span></h2><p class="lead">Cada tecla é uma frente que a gente toca. Aperta uma pra ver o que entra nela. Juntas, viram o seu time de marketing inteiro.</p></div>
   <div class="kb" id="kb" role="group" aria-label="Serviços"></div>
@@ -198,7 +208,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 <style>
 .plans{background:var(--b);color:#fff;padding:clamp(70px,9vw,130px) 0}
 .plans .wrap>.h2,.plans .wrap>.lead{text-align:center;margin-inline:auto}
-.pg{margin:52px auto 0;max-width:1160px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1.45fr);gap:clamp(14px,1.8vw,24px);align-items:stretch}
+.pg{margin:52px auto 0;max-width:1160px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1.45fr) minmax(0,1fr);gap:clamp(14px,1.8vw,24px);align-items:stretch}
 .pk{position:relative;border-radius:28px;background:linear-gradient(180deg,#f2f2f6,#c3c3d2);color:var(--k);padding:10px 10px 22px;box-shadow:0 14px 0 #00007a,0 30px 50px rgba(0,0,40,.4);display:flex;flex-direction:column}
 .pk .face{background:linear-gradient(170deg,#fff,#eeeef3);border-radius:21px;padding:clamp(22px,2.2vw,30px);flex:1;display:flex;flex-direction:column}
 .pk .kl{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -255,7 +265,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .logos{margin:72px auto 0;max-width:980px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px;align-items:baseline;color:#d8d8d8;font-weight:800;font-size:clamp(18px,2vw,26px);letter-spacing:-.02em;text-align:center}
 .logos span:first-child{font-size:15px;font-weight:600;color:#8a8a8a;letter-spacing:0;width:100%;margin-bottom:6px}.logos{align-items:center;gap:34px 52px}.logos img{height:var(--h);width:auto;max-width:42vw;object-fit:contain;opacity:.7;transition:opacity .25s}.logos img:hover{opacity:1}@media(max-width:600px){.logos{gap:26px 34px}.logos img{height:calc(var(--h)*.72)}}
 @media(max-width:900px){.rg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.rg{grid-template-columns:1fr}.rt.wide{grid-template-columns:1fr}.rt .tg{min-height:0}}
+@media(max-width:600px){.rg{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:calc(-1*var(--gut));padding:4px var(--gut) 14px;scrollbar-width:none}.rg::-webkit-scrollbar{display:none}.rg>.rt{flex:0 0 84%;scroll-snap-align:center}.rt.wide{grid-template-columns:1fr}.rt .tg{min-height:0}}
 </style>
 <section class="res" id="resultados">
  <div class="wrap">
@@ -302,7 +312,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .gal button{border:0;padding:0;border-radius:16px;overflow:hidden;background:#ddd;aspect-ratio:var(--ar,4/5)}
 .gal img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.gal button:hover img{transform:scale(1.05)}.gal button{position:relative}.gal .cb{position:absolute;top:10px;right:10px;background:rgba(10,10,10,.72);color:#fff;font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px;pointer-events:none;letter-spacing:.01em}.gal.mix{display:block;columns:4 200px;column-gap:12px}.gal.mix button{display:block;width:100%;margin:0 0 12px;break-inside:avoid}@media(max-width:600px){.gal.mix{columns:2}}
+.gal button:hover img{transform:scale(1.05)}.gal button{position:relative}.gal .cb{position:absolute;top:10px;right:10px;background:rgba(10,10,10,.72);color:#fff;font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px;pointer-events:none;letter-spacing:.01em}.gal.mix{display:block}.gal.mix button{display:block;width:100%;margin:0 0 12px;break-inside:avoid}@media(max-width:600px){.gal.mix{columns:2}}
 .evn{margin:0 0 16px;max-width:52em}
 @media(max-width:1000px){.feat{grid-template-columns:1fr}}
 @media(max-width:520px){.fv{grid-template-columns:1fr}.fv .phone{max-width:280px;margin:0 auto}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -325,7 +335,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
   <div class="strip-h"><h3>Mais vídeos editados</h3><div class="arrows"><button type="button" id="sp" aria-label="Vídeos anteriores">←</button><button type="button" id="sn" aria-label="Próximos vídeos">→</button></div></div>
   <div class="strip" id="strip" tabindex="0" aria-label="Vídeos editados"></div>
 
-  <div class="strip-h"><h3>Design e eventos</h3><div class="tabs" id="tabs" role="group" aria-label="Filtrar galeria"></div></div>
+  <div class="strip-h"><h3>Design e eventos</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="tabs" id="tabs" role="group" aria-label="Filtrar galeria"></div><div class="arrows"><button type="button" id="gp" aria-label="Voltar">←</button><button type="button" id="gn" aria-label="Avançar">→</button></div></div></div>
   <p class="evn" id="evn" hidden>Nos eventos, a gente lidera o time, fala com fornecedores e faz acontecer do planejamento ao dia: Marketplace Experience 2024, Mercado Livre Experience 2025 e Fevest Inspire 2026. Aqui também estão os bastidores do estúdio da DM Hub, onde a gente grava o podcast.</p>
   <div class="gal" id="gal"></div>
  </div>
@@ -347,8 +357,8 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 <section class="dep" id="depoimentos">
  <div class="wrap">
   <h2 class="h2">Agora, as notificações que a gente gosta de receber.</h2>
-  <p class="lead">Mensagens reais de clientes e parceiros, do jeito que chegaram no nosso WhatsApp.</p>
-  <div class="nt" id="nt"></div>
+  <div class="top"><p class="lead">Mensagens reais de clientes e parceiros, do jeito que chegaram no nosso WhatsApp.</p><div class="arrows"><button type="button" id="dp" aria-label="Mensagens anteriores">←</button><button type="button" id="dn" aria-label="Próximas mensagens">→</button></div></div>
+  <div class="nt hs" id="nt" tabindex="0" aria-label="Depoimentos"></div>
  </div>
 </section>
 
@@ -526,7 +536,9 @@ function snd(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContex
 function jump(){const lead=crew[2];if(lead.y>2||lead.q.length)return;snd();const gap=crew[1].x-crew[0].x;
  crew.forEach((c,i)=>{c.q.push(G.t+(2-i)*gap/G.speed)})}
 function spawn(){const k=Math.random();const h=S*(.55+Math.random()*.55),w=S*(.5+Math.random()*.45);
- G.obs.push({x:W+20,w:k<.5?w:w*1.7,h:k<.5?h:S*.62,k:k<.5?'bo':'win',lbl:['B.O.','B.O.','urgente','prazo?','cadê?'][Math.floor(Math.random()*5)]})}
+ const lbl=['B.O.','B.O.','urgente','prazo?','cadê?'][Math.floor(Math.random()*5)];
+ cx.font=`700 ${Math.max(9,S*.22)}px "Open Sans",sans-serif`;const tw=cx.measureText(lbl).width;
+ G.obs.push({x:W+20,w:k<.5?w:Math.max(w*1.7,tw+29),h:k<.5?h:S*.62,k:k<.5?'bo':'win',lbl})}
 function step(dt){G.t+=dt;if(G.st!=='play')return;
  G.speed=Math.min(W*.62+300,G.speed+dt*6);const dx=G.speed*dt;G.dist+=dx;
  G.next-=dx;if(G.next<=0){spawn();G.next=G.speed*(1.05+Math.random()*1.1)}
@@ -592,9 +604,9 @@ showSv(0);
 
 /* ---------- planos ---------- */
 const PL=[
- {kl:'tab',k:'Organização de Perfil',tag:'Pontual',one:'Seu perfil pronto pra ser encontrado e passar confiança.',li:['Bio e @ otimizados para a busca','Foto de perfil e logo','Destaques organizados','3 posts fixados','Agregador de links'],m:'Quero organizar meu perfil',bl:'Organizar meu perfil'},
  {kl:'enter ↵',k:'Social Media',tag:'Mensal',one:'Redes consistentes, bonitas e com cara de marca.',li:['Planejamento e calendário editorial','Posts e stories','Edição de vídeo (reels e cortes)','Copy, legendas e storytelling','Roteiros com bons ganchos (adicional)'],m:'Quero o plano de Social Media',bl:'Quero Social Media'},
- {kl:'espaço',k:'Marketing 360',tag:'O mais completo',one:'A marca inteira, de ponta a ponta: estratégia, conteúdo e execução. Tudo do Social Media e mais:',li:['Estratégia e campanhas 360','Tráfego pago (Meta, Google e Pinterest Ads)','Design e direção criativa','Edição de vídeo','Eventos e projetos','Criação de sites e landing pages','Produção executiva de podcast','Creators, influencers e UGC','Criativos para tráfego','Gestão e organização do time'],m:'Quero o Marketing 360',bl:'Quero o Marketing 360',main:1}
+ {kl:'espaço',k:'Marketing 360',tag:'O mais completo',one:'A marca inteira, de ponta a ponta: estratégia, conteúdo e execução. Tudo do Social Media e mais:',li:['Estratégia e campanhas 360','Tráfego pago (Meta, Google e Pinterest Ads)','Design e direção criativa','Edição de vídeo','Eventos e projetos','Criação de sites e landing pages','Produção executiva de podcast','Creators, influencers e UGC','Criativos para tráfego','Gestão e organização do time'],m:'Quero o Marketing 360',bl:'Quero o Marketing 360',main:1},
+ {kl:'tab',k:'Organização de Perfil',tag:'Pontual',one:'Seu perfil pronto pra ser encontrado e passar confiança.',li:['Bio e @ otimizados para a busca','Foto de perfil e logo','Destaques organizados','3 posts fixados','Agregador de links'],m:'Quero organizar meu perfil',bl:'Organizar meu perfil'}
 ];
 $('pg').innerHTML=PL.map(p=>`<article class="pk${p.main?' main':''}"><div class="face"><span class="kl"><span>${esc(p.kl)}</span><span>${esc(p.tag)}</span></span>${p.main?'<span class="tag">Tecla maior, menos B.O.</span>':''}<h3>${esc(p.k)}</h3><p class="one">${esc(p.one)}</p><ul>${p.li.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="btn" href="${wa('Oi, Escolta! '+p.m+'.')}" target="_blank" rel="noopener">${esc(p.bl)}</a></div></article>`).join('');
 
@@ -654,8 +666,10 @@ const GL={
 let gcur='Design';
 $('tabs').innerHTML=Object.keys(GL).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===gcur}">${k}</button>`).join('');
 function gal(){const g=GL[gcur];$('evn').hidden=!g.ev;
- $('gal').style.setProperty('--ar',g.ar);$('gal').classList.toggle('mix',!!g.mix);
- $('gal').innerHTML=g.l.map(([f,c,r,st],i)=>`<button type="button" data-g="${i}"${r?` style="aspect-ratio:${r}"`:''} aria-label="Ampliar: ${esc(c)}"><img src="img/${f}${g.ev?'-t':''}.jpg" alt="${esc(c)}" loading="lazy">${st?`<span class="cb">${r==='9/16'?'Sequência':'Carrossel'} · ${st.length}</span>`:''}</button>`).join('');
+ $('gal').style.setProperty('--ar',g.ar);
+ const it=(x,i)=>{const[f,c,r,st]=x;return `<button type="button" data-g="${i}"${r?` style="aspect-ratio:${r}"`:''} aria-label="Ampliar: ${esc(c)}"><img src="img/${f}${g.ev?'-t':''}.jpg" alt="${esc(c)}" loading="lazy" draggable="false">${st?`<span class="cb">${r==='9/16'?'Sequência':'Carrossel'} · ${st.length}</span>`:''}</button>`};
+ const a=[],b=[];g.l.forEach((x,i)=>(i%2?b:a).push(it(x,i)));
+ $('gal').innerHTML=`<div class="gr">${a.join('')}</div><div class="gr">${b.join('')}</div>`;$('gal').scrollLeft=0;
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===gcur))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gcur=b.dataset.k;gal()}});
 $('gal').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const it=GL[gcur].l[+b.dataset.g];if(it[3]){openLb(it[3].map((f,k)=>({i:'img/'+f+'.jpg',c:it[1]+' · '+(k+1)+'/'+it[3].length})),0);return}openLb(GL[gcur].l.map(([f,c])=>({i:'img/'+f+(GL[gcur].ev?'-t':'')+'.jpg',c})),+b.dataset.g)});
@@ -706,6 +720,26 @@ function closeLb(){$('lbm').innerHTML='';lb.close()}
 $('lbx').onclick=closeLb;lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});lb.addEventListener('close',()=>{$('lbm').innerHTML=''});
 $('lbp').onclick=()=>{li=(li-1+L.length)%L.length;showLb()};$('lbn').onclick=()=>{li=(li+1)%L.length;showLb()};
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('lbn').click();if(e.key==='ArrowLeft')$('lbp').click()});
+
+
+/* ---------- carrosséis arrastáveis ---------- */
+function scroller(el,prev,next,auto){
+ const step=()=>Math.max(260,el.clientWidth*.8);
+ prev&&prev.addEventListener('click',()=>{stop();el.scrollBy({left:-step(),behavior:'smooth'})});
+ next&&next.addEventListener('click',()=>{stop();el.scrollBy({left:step(),behavior:'smooth'})});
+ let down=false,x0=0,s0=0,moved=false;
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;x0=e.clientX;s0=el.scrollLeft});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>6){moved=true;el.classList.add('drag');stop()}if(moved)el.scrollLeft=s0-dx});
+ addEventListener('pointerup',()=>{if(!down)return;down=false;setTimeout(()=>el.classList.remove('drag'),0)});
+ el.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+ let t=null;function stop(){if(t){clearInterval(t);t=null}}
+ if(auto&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  t=setInterval(()=>{if(document.hidden)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+   if(el.scrollLeft+el.clientWidth>=el.scrollWidth-4)el.scrollTo({left:0,behavior:'smooth'});else el.scrollBy({left:el.firstElementChild?el.firstElementChild.getBoundingClientRect().width+22:300,behavior:'smooth'})},4500);
+  ['pointerdown','touchstart','wheel','keydown'].forEach(ev=>el.addEventListener(ev,stop,{passive:true}))}
+}
+scroller($('gal'),$('gp'),$('gn'));
+scroller($('nt'),$('dp'),$('dn'),true);
 
 /* ---------- nav ---------- */
 const nav=$('nav');let ticking=false;
