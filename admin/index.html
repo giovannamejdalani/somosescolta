@@ -143,7 +143,7 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
    <option value="end">No final</option>
   </select>
   <input type="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple hidden>
-  <div class="hint" id="hint">Aceita JPG, PNG e PDF (cada página do PDF vira uma imagem; PDF com várias páginas vira carrossel). Você também pode arrastar os arquivos pra cá. Pra mudar a ordem, arraste o card pela borda (ou use as setas). Pra juntar artes num carrossel/sequência, solte uma em cima da imagem da outra.</div>
+  <div class="hint" id="hint">Aceita JPG, PNG e PDF (cada página do PDF vira uma imagem; PDF com várias páginas vira carrossel). Você também pode arrastar os arquivos pra cá. No Design: arrastou uma arte pra cima da outra, elas viram um carrossel. Pra mudar a ordem, use as setas ◀ ▶.</div>
  </div>
  <div class="grid" id="grid"></div>
 </main>
@@ -157,7 +157,7 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
 <div class="busy" id="busy" hidden><div><span class="spin"></span><span id="bmsg">Publicando…</span></div></div>
 
 <script>
-const VER='5';
+const VER='6';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof dirty==='function'&&dirty()))location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
 const OWNER='giovannamejdalani',REPO='somosescolta',BR='main',API='https://api.github.com',RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/`;
 const $=id=>document.getElementById(id);
@@ -243,7 +243,7 @@ function render(){
   const ar=tab==='design'&&x.fmt==='story'?'9/16':'4/5';
   const tg=tab==='eventos'?'Evento':isCar?`${x.fmt==='story'?'Sequência':'Carrossel'} · ${x.slides.length}`:x.fmt==='story'?'Story':'Post';
   let h=`<article class="it${isNew?' new':''}" draggable="true" data-i="${i}">
-  <div class="th" style="aspect-ratio:${ar}"><img src="${esc(src(x.img,tab==='eventos'))}" alt="" loading="lazy"><span class="tag">${tg}</span>${isNew?'<span class="tag n">novo</span>':''}<span class="pos">${i+1}º</span>${tab==='design'?'<span class="mg">+ Soltar aqui pra juntar</span>':''}</div>
+  <div class="th" style="aspect-ratio:${ar}"><img src="${esc(src(x.img,tab==='eventos'))}" alt="" loading="lazy"><span class="tag">${tg}</span>${isNew?'<span class="tag n">novo</span>':''}<span class="pos">${i+1}º</span>${tab==='design'?'<span class="mg">+ Soltar pra juntar</span>':''}</div>
   <div class="bd"><input class="in" data-cap="${i}" value="${esc(x.cap)}" placeholder="Legenda (aparece ao ampliar)" aria-label="Legenda">`;
   if(tab==='design')h+=`<div class="row"><button class="ib${x.fmt!=='story'?' on':''}" data-fmt="post" data-i="${i}">Post</button><button class="ib${x.fmt==='story'?' on':''}" data-fmt="story" data-i="${i}">Story</button></div>`;
   if(isCar)h+=`<div class="slides">${x.slides.map((s,j)=>`<div class="sl"><img src="${esc(src(s))}" alt="" loading="lazy"><span class="sn">${j+1}</span><div class="sx"><button data-sl="${i},${j},-1" aria-label="Mover slide pra trás">◀</button><button data-sl="${i},${j},0" aria-label="Remover slide">✕</button><button data-sl="${i},${j},1" aria-label="Mover slide pra frente">▶</button></div></div>`).join('')}<button class="addsl" data-adds="${i}" aria-label="Adicionar slide">+</button></div><button class="ib" data-split="${i}">Separar em itens</button>`;
@@ -273,12 +273,12 @@ const clearDrop=()=>document.querySelectorAll('.it').forEach(x=>x.classList.remo
 $('grid').addEventListener('dragstart',e=>{const a=e.target.closest('.it');if(!a)return;dragI=+a.dataset.i;a.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','x')}catch(_){}});
 $('grid').addEventListener('dragend',()=>{dragI=null;document.querySelectorAll('.it').forEach(x=>x.classList.remove('dragging','over','mergeto'))});
 $('grid').addEventListener('dragover',e=>{if(dragI==null)return;const a=e.target.closest('.it');if(!a)return;e.preventDefault();
- const onImg=tab==='design'&&+a.dataset.i!==dragI&&!!e.target.closest('.th');
+ const onImg=tab==='design'&&+a.dataset.i!==dragI;
  document.querySelectorAll('.it').forEach(x=>{if(x!==a)x.classList.remove('over','mergeto')});
  a.classList.toggle('mergeto',onImg);a.classList.toggle('over',!onImg)});
 $('grid').addEventListener('drop',e=>{if(dragI==null)return;const a=e.target.closest('.it');if(!a)return;e.preventDefault();
  const to=+a.dataset.i,L=DATA[tab];
- if(tab==='design'&&to!==dragI&&e.target.closest('.th')){merge(dragI,to);dragI=null;clearDrop();render();toast('Juntei! Confira a ordem dos slides.');return}
+ if(tab==='design'&&to!==dragI){merge(dragI,to);dragI=null;clearDrop();render();toast('Juntei! Confira a ordem dos slides.');return}
  const[it]=L.splice(dragI,1);L.splice(to,0,it);dragI=null;render()});
 
 /* ---------- upload ---------- */
