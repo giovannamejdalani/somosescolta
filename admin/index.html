@@ -98,19 +98,33 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
 </header>
 
 <section class="login" id="login" hidden>
- <div class="card">
-  <h1>Entrar no painel</h1>
-  <p class="muted">O painel salva suas mudanças direto no GitHub do site. Pra isso, ele precisa de uma chave de acesso sua (só precisa fazer uma vez neste aparelho).</p>
-  <ol>
-   <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"><b>este link do GitHub</b></a> (logada na sua conta).</li>
-   <li>Em <b>Token name</b>, coloque <code>painel escolta</code>. Em <b>Expiration</b>, escolha <b>No expiration</b> ou 1 ano.</li>
-   <li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha <code>somosescolta</code>.</li>
-   <li>Em <b>Permissions → Repository permissions</b>, ache <b>Contents</b> e mude pra <b>Read and write</b>.</li>
-   <li>Clique em <b>Generate token</b>, copie a chave e cole aqui embaixo.</li>
-  </ol>
-  <label class="field"><span>Chave de acesso (token)</span><input class="in" id="tok" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+ <div class="card" id="lcard">
+  <h1>Entrar</h1>
+  <p class="muted">Painel da escolta*. Entre com seu e-mail e senha.</p>
+  <label class="field"><span>E-mail</span><input class="in" id="em" type="email" autocomplete="username" placeholder="voce@exemplo.com"></label>
+  <label class="field"><span>Senha</span><input class="in" id="pw" type="password" autocomplete="current-password"></label>
   <button class="btn g" id="enter">Entrar</button>
   <div class="err" id="lerr" role="alert"></div>
+  <p class="muted" style="margin:18px 0 0;font-size:13px">Esqueceu a senha? <a href="#" id="tosetup">Criar um acesso novo</a></p>
+ </div>
+ <div class="card" id="scard" hidden>
+  <h1>Criar acesso</h1>
+  <p class="muted">Configuração única. Depois disso, é só e-mail e senha, em qualquer aparelho.</p>
+  <label class="field"><span>Seu e-mail</span><input class="in" id="sem" type="email" autocomplete="username"></label>
+  <label class="field"><span>Crie uma senha (mínimo 8 caracteres)</span><input class="in" id="spw" type="password" autocomplete="new-password"></label>
+  <label class="field"><span>Repita a senha</span><input class="in" id="spw2" type="password" autocomplete="new-password"></label>
+  <div style="border-top:1px solid var(--l);margin:20px 0 6px;padding-top:16px">
+   <b>Liberar o painel no GitHub</b> <span class="muted">(só desta vez)</span>
+   <ol>
+    <li>Clique em <a id="mk" href="#" target="_blank" rel="noopener"><b>abrir o GitHub</b></a>. O formulário já vem preenchido.</li>
+    <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> → <code>somosescolta</code>.</li>
+    <li>Clique em <b>Generate token</b> e copie o código que aparecer.</li>
+   </ol>
+  </div>
+  <label class="field"><span>Cole o código aqui</span><input class="in" id="tok" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+  <button class="btn g" id="save">Criar acesso</button>
+  <button class="btn o" id="back" style="margin-left:6px">Voltar</button>
+  <div class="err" id="serr" role="alert"></div>
  </div>
 </section>
 
@@ -158,25 +172,57 @@ async function gh(path,opt={}){
  return opt.accept==='application/vnd.github.raw+json'?r.text():r.json()}
 
 /* ---------- login ---------- */
+const AUTH='data/auth.json';
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function kdf(email,pw,salt,it){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array([...salt,...enc.encode(email.trim().toLowerCase())]),iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function getAuth(){const r=await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/${AUTH}?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)return null;try{return await r.json()}catch(e){return null}}
+function show(which){$('login').hidden=false;$('app').hidden=true;$('out').hidden=true;$('lcard').hidden=which!=='login';$('scard').hidden=which!=='setup'}
+$('mk').href='https://github.com/settings/personal-access-tokens/new?name='+encodeURIComponent('painel escolta')+'&description='+encodeURIComponent('Painel de admin do site somosescolta.com.br')+'&target_name='+OWNER+'&expires_in=none&contents=write';
 async function boot(){
- if(!TOK){$('login').hidden=false;$('app').hidden=true;$('out').hidden=true;return}
- busy('Carregando…');
+ if(TOK){busy('Carregando…');try{await load();$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;render();return}catch(e){TOK='';try{localStorage.removeItem('esc_tok')}catch(_){}}finally{busy(false)}}
+ busy('Carregando…');let a=null;try{a=await getAuth()}finally{busy(false)}
+ show(a?'login':'setup');setTimeout(()=>(a?$('em'):$('sem')).focus(),50)}
+$('enter').onclick=async()=>{
+ const em=$('em').value,pw=$('pw').value;$('lerr').textContent='';
+ if(!em||!pw){$('lerr').textContent='Preencha e-mail e senha.';return}
+ busy('Entrando…');
+ try{const a=await getAuth();if(!a)throw new Error('setup');
+  const key=await kdf(em,pw,ub64(a.salt),a.it);
+  let t;try{t=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(a.iv)},key,ub64(a.ct)))}catch(e){throw new Error('bad')}
+  TOK=t;try{localStorage.setItem('esc_tok',t)}catch(e){}
+  await load();$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('pw').value='';render();
+ }catch(e){TOK='';$('lerr').textContent=e.message==='bad'?'E-mail ou senha incorretos.':e.message==='setup'?'Ainda não existe acesso criado.':(e.status===401?'O acesso expirou. Clique em “Criar um acesso novo”.':'Não deu pra entrar: '+e.message)}
+ finally{busy(false)}};
+['em','pw'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()}));
+$('tosetup').onclick=e=>{e.preventDefault();show('setup')};
+$('back').onclick=()=>show('login');
+$('save').onclick=async()=>{
+ const em=$('sem').value.trim(),pw=$('spw').value,pw2=$('spw2').value,tk=$('tok').value.trim();$('serr').textContent='';
+ if(!/^\S+@\S+\.\S+$/.test(em)){$('serr').textContent='Coloque um e-mail válido.';return}
+ if(pw.length<8){$('serr').textContent='A senha precisa ter pelo menos 8 caracteres.';return}
+ if(pw!==pw2){$('serr').textContent='As senhas não são iguais.';return}
+ if(!tk){$('serr').textContent='Cole o código do GitHub (passo 3).';return}
+ busy('Criando acesso…');TOK=tk;
  try{
   const repo=await gh(`/repos/${OWNER}/${REPO}`);
-  if(!repo.permissions||!repo.permissions.push)throw Object.assign(new Error('Essa chave não tem permissão de escrita (Contents: Read and write).'),{status:403});
-  await load();
-  $('login').hidden=true;$('app').hidden=false;$('out').hidden=false;render();
- }catch(e){
-  $('login').hidden=false;$('app').hidden=true;
-  $('lerr').textContent=e.status===401?'Essa chave não funcionou. Confere se copiou inteira e se não expirou.':e.status===404?'A chave não tem acesso ao repositório somosescolta. Confere o passo 3.':('Não deu pra entrar: '+e.message);
- }finally{busy(false)}}
+  if(!repo.permissions||!repo.permissions.push)throw Object.assign(new Error('perm'),{status:403});
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=310000;
+  const key=await kdf(em,pw,salt,it),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(tk));
+  const body=JSON.stringify({v:1,it,salt:b64(salt),iv:b64(iv),ct:b64(ct)},null,1)+'\n';
+  let sha;try{sha=(await gh(`/repos/${OWNER}/${REPO}/contents/${AUTH}?ref=${BR}`)).sha}catch(e){}
+  await gh(`/repos/${OWNER}/${REPO}/contents/${AUTH}`,{method:'PUT',body:JSON.stringify({message:'Painel: acesso por e-mail e senha',content:btoa(body),branch:BR,...(sha?{sha}:{})})});
+  try{localStorage.setItem('esc_tok',tk)}catch(e){}
+  await load();$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;['spw','spw2','tok'].forEach(i=>$(i).value='');render();
+  toast('Acesso criado! Da próxima vez é só entrar com e-mail e senha.');
+ }catch(e){TOK='';$('serr').textContent=e.status===401?'Esse código não funcionou. Confere se copiou inteiro.':e.status===404||e.status===403?'O código não tem acesso ao somosescolta. Confere o passo 2 (repositório) e se “Contents” está como Read and write.':'Não deu pra criar: '+e.message}
+ finally{busy(false)}};
+$('out').onclick=()=>{if(dirty()&&!confirm('Você tem mudanças não publicadas. Sair mesmo assim?'))return;try{localStorage.removeItem('esc_tok')}catch(e){}TOK='';DATA=null;boot()};
+
 async function load(){
  const txt=await gh(`/repos/${OWNER}/${REPO}/contents/data/site.json?ref=${BR}&t=${Date.now()}`,{accept:'application/vnd.github.raw+json'});
  DATA=JSON.parse(txt);DATA.design=DATA.design||[];DATA.eventos=DATA.eventos||[];ORIG=JSON.stringify(DATA);files={};previews={}}
-$('enter').onclick=()=>{const v=$('tok').value.trim();if(!v){$('lerr').textContent='Cole a chave primeiro.';return}TOK=v;try{localStorage.setItem('esc_tok',v)}catch(e){}$('lerr').textContent='';boot()};
-$('tok').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
-$('out').onclick=()=>{if(dirty()&&!confirm('Você tem mudanças não publicadas. Sair mesmo assim?'))return;try{localStorage.removeItem('esc_tok')}catch(e){}TOK='';DATA=null;$('tok').value='';boot()};
-
 /* ---------- helpers ---------- */
 const dirty=()=>DATA&&JSON.stringify(DATA)!==ORIG;
 const src=(k,thumb)=>previews[k]||(RAW+'img/'+k+(thumb?'-t':'')+'.jpg');
