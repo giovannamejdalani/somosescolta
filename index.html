@@ -302,7 +302,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .gal button{border:0;padding:0;border-radius:16px;overflow:hidden;background:#ddd;aspect-ratio:var(--ar,4/5)}
 .gal img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.gal button:hover img{transform:scale(1.05)}
+.gal button:hover img{transform:scale(1.05)}.gal.mix{display:block;columns:4 200px;column-gap:12px}.gal.mix button{display:block;width:100%;margin:0 0 12px;break-inside:avoid}@media(max-width:600px){.gal.mix{columns:2}}
 .evn{margin:0 0 16px;max-width:52em}
 @media(max-width:1000px){.feat{grid-template-columns:1fr}}
 @media(max-width:520px){.fv{grid-template-columns:1fr}.fv .phone{max-width:280px;margin:0 auto}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -648,16 +648,14 @@ document.querySelectorAll('video[data-auto]').forEach(v=>vio.observe(v));
 
 /* ---------- galeria ---------- */
 const GL={
- 'Design':{ar:'4/5',l:[['arte-ganhar','Carrossel, ganhar dinheiro nas redes'],['arte-diferenca','Post, briefing x roteiro'],['arte-cursos','Post, cursos com certificado'],['arte-gato','Post, perfil pessoal x empresa'],['arte-plinio','Post, mascote da marca'],['arte-onde','Post, onde estamos']]},
- 'Imagens com IA':{ar:'4/5',l:[['ia-abstrato','Imagem com IA'],['ia-sala-organica','Ambiente com IA'],['ia-cadeira','Imagem com IA'],['ia-sala-bordo','Ambiente com IA'],['ia-menina-pet','Imagem com IA'],['ia-por-do-sol','Imagem com IA'],['ia-escadaria','Ambiente com IA'],['ia-refugio','Ambiente com IA'],['ia-quadro-rustico','Imagem com IA']]},
- 'Stories':{ar:'9/16',l:[['story-4','Story, quadro em destaque'],['story-link','Story, link de produto'],['story-6','Story, acabamento premium'],['story-7','Story, envio e embalagem'],['story-moldura','Story, molduras'],['antes-depois','Story, antes e depois']]},
+ 'Design':{ar:'4/5',mix:1,l:[['arte-ganhar','Carrossel, ganhar dinheiro nas redes'],['story-4','Story, quadro em destaque','9/16'],['arte-diferenca','Post, briefing x roteiro'],['story-link','Story, link de produto','9/16'],['arte-cursos','Post, cursos com certificado'],['story-6','Story, acabamento premium','9/16'],['arte-gato','Post, perfil pessoal x empresa'],['story-7','Story, envio e embalagem','9/16'],['arte-plinio','Post, mascote da marca'],['story-moldura','Story, molduras','9/16'],['arte-onde','Post, onde estamos'],['antes-depois','Story, antes e depois','9/16']]},
  'Eventos':{ar:'4/5',ev:1,l:['06','08','09','13','10','07','11','12','20','26','24','23','25','27','28'].map(n=>['ev/'+n,'Eventos']).concat(['05','01','03','02','04','17','18','15','14','16','19'].map(n=>['ev/'+n,'DM Hub, estúdio e conteúdo']))}
 };
 let gcur='Design';
 $('tabs').innerHTML=Object.keys(GL).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===gcur}">${k}</button>`).join('');
 function gal(){const g=GL[gcur];$('evn').hidden=!g.ev;
- $('gal').style.setProperty('--ar',g.ar);
- $('gal').innerHTML=g.l.map(([f,c],i)=>`<button type="button" data-g="${i}" aria-label="Ampliar: ${esc(c)}"><img src="img/${f}${g.ev?'-t':''}.jpg" alt="${esc(c)}" loading="lazy"></button>`).join('');
+ $('gal').style.setProperty('--ar',g.ar);$('gal').classList.toggle('mix',!!g.mix);
+ $('gal').innerHTML=g.l.map(([f,c,r],i)=>`<button type="button" data-g="${i}"${r?` style="aspect-ratio:${r}"`:''} aria-label="Ampliar: ${esc(c)}"><img src="img/${f}${g.ev?'-t':''}.jpg" alt="${esc(c)}" loading="lazy"></button>`).join('');
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===gcur))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gcur=b.dataset.k;gal()}});
 $('gal').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;openLb(GL[gcur].l.map(([f,c])=>({i:'img/'+f+(GL[gcur].ev?'-t':'')+'.jpg',c})),+b.dataset.g)});
