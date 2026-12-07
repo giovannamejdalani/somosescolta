@@ -142,8 +142,8 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
    <option value="top">No começo</option>
    <option value="end">No final</option>
   </select>
-  <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
-  <div class="hint" id="hint">Dica: você também pode arrastar as imagens pra cá. Pra mudar a ordem, arraste os cards ou use as setas.</div>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple hidden>
+  <div class="hint" id="hint">Aceita JPG, PNG e PDF (cada página do PDF vira uma imagem; PDF com várias páginas vira carrossel). Você também pode arrastar os arquivos pra cá. Pra mudar a ordem, arraste os cards ou use as setas.</div>
  </div>
  <div class="grid" id="grid"></div>
 </main>
@@ -274,9 +274,18 @@ $('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(f
 const bar=$('bar');
 ['dragenter','dragover'].forEach(t=>bar.addEventListener(t,e=>{if(dragI!=null)return;e.preventDefault();bar.classList.add('drag')}));
 ['dragleave','drop'].forEach(t=>bar.addEventListener(t,()=>bar.classList.remove('drag')));
-bar.addEventListener('drop',e=>{if(dragI!=null)return;e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type));if(fs.length)addFiles(fs,null)});
+bar.addEventListener('drop',e=>{if(dragI!=null)return;e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)||isPdf(f));if(fs.length)addFiles(fs,null)});
 
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`}
+const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+let pdfLib=null;
+async function pdfjs(){if(pdfLib)return pdfLib;await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+ pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return pdfLib}
+async function pdfPages(file){const lib=await pdfjs();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+ for(let i=1;i<=doc.numPages;i++){$('bmsg').textContent=`Convertendo PDF… página ${i}/${doc.numPages}`;const pg=await doc.getPage(i);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(4,1600/v1.width,2000/v1.height)});
+  const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;
+  out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}
+ return out}
 async function toJpeg(file,maxW,maxH){
  const bmp=await createImageBitmap(file);let w=bmp.width,h=bmp.height;const s=Math.min(1,maxW/w,maxH/h);w=Math.round(w*s);h=Math.round(h*s);
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,w,h);
@@ -286,6 +295,9 @@ async function toJpeg(file,maxW,maxH){
 async function addFiles(fs,target){
  busy('Preparando imagens…');
  try{
+  let fromPdf=false;const ex=[];
+  for(const f of fs){if(isPdf(f)){const ps=await pdfPages(f);if(ps.length>1)fromPdf=true;ex.push(...ps)}else ex.push(f)}
+  fs=ex;
   const keys=[];let ratio=1;
   for(let n=0;n<fs.length;n++){
    const key=`u/${stamp()}-${Math.random().toString(36).slice(2,6)}`;
@@ -297,11 +309,11 @@ async function addFiles(fs,target){
   else{
    let items;
    if(tab==='eventos')items=keys.map(k=>({img:k.key,cap:'Eventos'}));
-   else if($('mode').value==='car'&&keys.length>1)items=[{img:keys[0].key,cap:'Carrossel',fmt:'post',slides:keys.map(k=>k.key)}];
+   else if(($('mode').value==='car'||fromPdf)&&keys.length>1)items=[{img:keys[0].key,cap:'Carrossel',fmt:'post',slides:keys.map(k=>k.key)}];
    else items=keys.map(k=>({img:k.key,cap:'',fmt:k.ratio>1.5?'story':'post'}));
    if($('where').value==='top')L.unshift(...items);else L.push(...items)}
   render();toast(`${fs.length>1?fs.length+' imagens adicionadas':'Imagem adicionada'}. Agora é só clicar em Publicar.`);
- }catch(e){toast('Não consegui abrir uma das imagens. Use JPG ou PNG.',true)}finally{busy(false)}}
+ }catch(e){toast('Não consegui abrir um dos arquivos. Use JPG, PNG ou PDF.',true)}finally{busy(false)}}
 
 /* ---------- publish ---------- */
 $('undo').onclick=async()=>{if(!confirm('Descartar todas as mudanças não publicadas?'))return;busy('Recarregando…');try{await load();render()}finally{busy(false)}};
