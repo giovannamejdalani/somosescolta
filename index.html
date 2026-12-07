@@ -253,7 +253,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .rt.wide .tg{min-height:0;grid-column:1/-1}
 .rt.wide .n{margin:0}
 .logos{margin:72px auto 0;max-width:980px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px;align-items:baseline;color:#d8d8d8;font-weight:800;font-size:clamp(18px,2vw,26px);letter-spacing:-.02em;text-align:center}
-.logos span:first-child{font-size:15px;font-weight:600;color:#8a8a8a;letter-spacing:0;width:100%;margin-bottom:6px}
+.logos span:first-child{font-size:15px;font-weight:600;color:#8a8a8a;letter-spacing:0;width:100%;margin-bottom:6px}.logos{align-items:center;gap:34px 52px}.logos img{height:var(--h);width:auto;max-width:42vw;object-fit:contain;opacity:.7;transition:opacity .25s}.logos img:hover{opacity:1}@media(max-width:600px){.logos{gap:26px 34px}.logos img{height:calc(var(--h)*.72)}}
 @media(max-width:900px){.rg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.rg{grid-template-columns:1fr}.rt.wide{grid-template-columns:1fr}.rt .tg{min-height:0}}
 </style>
@@ -610,7 +610,7 @@ const RS=[
 ];
 $('rg').innerHTML=RS.map((r,i)=>`<article class="rt${r.b?' blue':''}${r.w?' wide':''}"><span class="tg">${esc(r.tg)}</span><span class="n">${esc(r.n)}${r.u?`<small>${esc(r.u)}</small>`:''}</span><div class="bd"><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.ev?`<button type="button" data-ev="${i}">Ver evidências</button>`:''}</div></article>`).join('');
 $('rg').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const r=RS[+b.dataset.ev];openLb(r.ev.map(x=>({i:'img/cases/'+x+'.jpg',c:r.ec})),0)});
-$('logos').innerHTML='<span>Marcas, projetos e eventos que já passaram pela nossa mão</span>'+['DM Hub','FORTTCON','Octuspay','HS Consórcios','Embalagem Barata','R&G Têxtil','Mercado Livre Experience','Marketplace Experience','Fevest Inspire','Janela de Fifi','Caixinhas do Alexandre','Vitória Maria Advocacia','Preciarts'].map(x=>`<b>${esc(x)}</b>`).join('<span style="color:var(--g)">*</span>');
+$('logos').innerHTML='<span>Marcas, projetos e eventos que já passaram pela nossa mão</span>'+[['dmhub','DM Hub',40],['forttcon','FORTTCON',54],['octuspay','Octuspay',34],['hs','HS Consórcios',38],['embalagem','Embalagem Barata',46],['mlexp','Mercado Livre Experience',50],['map','Marketplace Experience',40],['fvst','Fevest Inspire',28],['preciarts','Preciarts',58]].map(([f,n,h])=>`<img src="img/logos/${f}.png" alt="${n}" style="--h:${h}px" loading="lazy">`).join('');
 
 /* ---------- vídeos ---------- */
 const VD=[
