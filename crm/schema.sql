@@ -207,3 +207,13 @@ insert into storage.buckets(id,name,public) values ('midia','midia',false) on co
 drop policy if exists midia_sel on storage.objects; create policy midia_sel on storage.objects for select to authenticated using (bucket_id='midia' and public.e_membro());
 drop policy if exists midia_ins on storage.objects; create policy midia_ins on storage.objects for insert to authenticated with check (bucket_id='midia' and public.e_membro());
 drop policy if exists midia_del on storage.objects; create policy midia_del on storage.objects for delete to authenticated using (bucket_id='midia' and public.e_dona());
+-- GASTOS (ferramentas, assinaturas, anuidades)
+create table if not exists public.gastos (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null, categoria text default '', valor numeric not null default 0,
+  frequencia text default 'mensal' check (frequencia in ('mensal','anual','unico')),
+  data date, ativo boolean default true, notas text default '',
+  criado_em timestamptz default now()
+);
+alter table public.gastos enable row level security;
+drop policy if exists g_all on public.gastos; create policy g_all on public.gastos for all to authenticated using (public.e_dona()) with check (public.e_dona());

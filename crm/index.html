@@ -188,7 +188,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='3';
+const VER='4';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -269,7 +269,7 @@ function shell(){
  ${ar.find(a=>a.id==='social')?'<button class="nav" data-v="agenda"><span class="ic">🗓</span>Agenda social media</button>':''}
  <div class="grp">Agência</div>
  <button class="nav" data-v="clientes"><span class="ic">◎</span>Clientes</button>
- ${d?`<button class="nav" data-v="leads"><span class="ic">↗</span>Leads</button><button class="nav" data-v="contratos"><span class="ic">✎</span>Contratos</button><button class="nav" data-v="resultados"><span class="ic">▲</span>Resultados</button><button class="nav" data-v="equipe"><span class="ic">☺</span>Equipe e quadros</button>`:''}
+ ${d?`<button class="nav" data-v="leads"><span class="ic">↗</span>Leads</button><button class="nav" data-v="contratos"><span class="ic">✎</span>Contratos e gastos</button><button class="nav" data-v="resultados"><span class="ic">▲</span>Resultados</button><button class="nav" data-v="equipe"><span class="ic">☺</span>Equipe e quadros</button>`:''}
  <div class="me">${av(ST.me)}<div style="min-width:0;flex:1"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nome(ST.me))}</div><div class="muted" style="font-size:12px">${d?'Dona':'Colaborador(a)'}</div></div><button class="btn o sm" id="out">Sair</button></div>
  </aside><main class="main" id="main"></main></div>`;
  $('#side').onclick=e=>{const b=e.target.closest('[data-v]');if(b){go(b.dataset.v);$('#side').classList.remove('open')}};
@@ -466,14 +466,28 @@ async function upLead(id,file){const nm=file.name.normalize('NFD').replace(/[\u0
 /* ================= CONTRATOS ================= */
 async function contratosView(m){
  const ks=await q(SB.from('contratos').select('*').order('inicio',{ascending:false,nullsFirst:false}));
+ let gs=[],gErr=false;try{const r=await SB.from('gastos').select('*').order('valor',{ascending:false});if(r.error)throw r.error;gs=r.data}catch(e){gErr=true}
+ const mensal=g=>!g.ativo?0:g.frequencia==='mensal'?Number(g.valor)||0:g.frequencia==='anual'?(Number(g.valor)||0)/12:0;
+ const gm=gs.reduce((a,g)=>a+mensal(g),0);
  const mrr=ks.filter(k=>k.status==='ativo').reduce((s,k)=>s+(Number(k.valor_mensal)||0),0);
  const h=hoje(),venc=ks.filter(k=>k.status==='ativo'&&k.fim&&k.fim>=h&&k.fim<=iso(Date.now()+30*864e5));
- m.innerHTML=head('Contratos','<button class="btn" id="nk">+ Novo contrato</button>')+
- `<div class="cards" style="margin-bottom:18px"><div class="card stat b"><div class="n">${money(mrr)}</div><div class="t">por mês em contratos ativos</div></div><div class="card stat"><div class="n">${ks.filter(k=>k.status==='ativo').length}</div><div class="t">ativos</div></div><div class="card stat"><div class="n" style="color:${venc.length?'var(--r)':'inherit'}">${venc.length}</div><div class="t">vencem em 30 dias</div></div></div>`+
+ m.innerHTML=head('Contratos e gastos','<button class="btn o" id="ng">+ Novo gasto</button><button class="btn" id="nk">+ Novo contrato</button>')+
+ `<div class="cards" style="margin-bottom:18px"><div class="card stat b"><div class="n">${money(mrr)}</div><div class="t">por mês em contratos ativos</div></div><div class="card stat"><div class="n">${ks.filter(k=>k.status==='ativo').length}</div><div class="t">ativos</div></div><div class="card stat"><div class="n" style="color:${venc.length?'var(--r)':'inherit'}">${venc.length}</div><div class="t">vencem em 30 dias</div></div><div class="card stat"><div class="n" style="color:var(--r)">${money(gm)}</div><div class="t">por mês em ferramentas e gastos</div></div><div class="card stat g"><div class="n">${money(mrr-gm)}</div><div class="t">sobra por mês</div></div></div>`+
  (ks.length?`<div class="tw"><table class="tbl"><thead><tr><th>Cliente</th><th>Contrato</th><th>Valor/mês</th><th>Vigência</th><th>Status</th><th>Arquivo</th></tr></thead><tbody>${ks.map(k=>`<tr class="cl" data-k="${k.id}"><td><b>${esc(C(k.cliente_id)?.nome||'—')}</b></td><td>${esc(k.titulo)}<div class="muted" style="font-size:13px">${esc(k.servicos)}</div></td><td>${money(k.valor_mensal)}</td><td>${fdate(k.inicio)}${k.fim?' → '+fdate(k.fim):''}</td><td><span class="chip">${esc(k.status)}</span></td><td>${k.arquivo?'<span class="chip">📎 tem</span>':''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum contrato ainda.</div>');
+ const FQ={mensal:'por mês',anual:'por ano',unico:'único'};
+ m.insertAdjacentHTML('beforeend',`<h2 style="margin:28px 0 6px">Gastos com ferramentas e o trabalho</h2><p class="muted" style="margin:0 0 12px">Assinaturas (Claude, ChatGPT, Canva…), anuidade do site, domínio, equipamentos. Os anuais entram divididos por 12 na conta do mês.</p>`+
+  (gErr?'<div class="empty">A tabela de gastos ainda não foi criada no banco. Avisa o Claude.</div>':gs.length?`<div class="tw"><table class="tbl"><thead><tr><th>Gasto</th><th>Categoria</th><th>Valor</th><th>Por mês</th><th>Data</th><th>Status</th></tr></thead><tbody>${gs.map(g=>`<tr class="cl" data-g="${g.id}"><td><b>${esc(g.nome)}</b>${g.notas?`<div class="muted" style="font-size:13px">${esc(g.notas.slice(0,80))}</div>`:''}</td><td>${g.categoria?`<span class="chip">${esc(g.categoria)}</span>`:''}</td><td>${money(g.valor)} <span class="muted" style="font-size:13px">${FQ[g.frequencia]||''}</span></td><td>${g.frequencia==='unico'?'—':money(mensal(g))}</td><td>${g.data?fdate(g.data):''}</td><td><span class="chip">${g.ativo?'ativo':'cancelado'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum gasto ainda. Clica em + Novo gasto.</div>'));
  const rl=()=>render('contratos');
  $('#nk').onclick=()=>contratoModal(null,rl);
+ $('#ng').onclick=()=>gastoModal(null,rl);
+ m.querySelectorAll('[data-g]').forEach(r=>r.onclick=()=>gastoModal(gs.find(g=>g.id===r.dataset.g),rl));
  m.querySelectorAll('[data-k]').forEach(r=>r.onclick=()=>contratoModal(ks.find(k=>k.id===r.dataset.k),rl));}
+function gastoModal(g,rl){const novo=!g;g=g||{nome:'',categoria:'Ferramenta',valor:'',frequencia:'mensal',data:hoje(),ativo:true,notas:''};
+ modal(novo?'Novo gasto':g.nome,`<div class="g2">${fl('Nome',inp('nome',g.nome,'text','required list="gnomes" placeholder="Ex.: Claude, ChatGPT, anuidade do site"'))}${fl('Categoria',inp('categoria',g.categoria,'text','list="gcats"'))}${fl('Valor (R$)',inp('valor',g.valor,'number','required step="0.01" min="0"'))}${fl('Cobrança',sel('frequencia',[['mensal','Mensal'],['anual','Anual'],['unico','Pagamento único']],g.frequencia))}${fl('Data de pagamento / renovação',inp('data',g.data,'date'))}${fl('Status',sel('ativo',[['1','Ativo'],['0','Cancelado']],g.ativo?'1':'0'))}</div>`+
+  `<datalist id="gnomes"><option>Claude</option><option>ChatGPT</option><option>Canva</option><option>Domínio do site</option><option>Anuidade do site</option><option>Google Workspace</option><option>CapCut</option><option>Adobe</option></datalist><datalist id="gcats"><option>Ferramenta</option><option>IA</option><option>Site e domínio</option><option>Design</option><option>Equipamento</option><option>Anúncios</option><option>Outros</option></datalist>`+fl('Anotações',txa('notas',g.notas,'style="min-height:70px"')),
+ {onSave:async f=>{const row={nome:f.nome.trim(),categoria:f.categoria,valor:Number(f.valor)||0,frequencia:f.frequencia,data:nul(f.data),ativo:f.ativo==='1',notas:f.notas};
+   if(novo)await q(SB.from('gastos').insert(row));else await q(SB.from('gastos').update(row).eq('id',g.id));toast('Salvo');rl()},
+  onDel:novo?null:async()=>{await q(SB.from('gastos').delete().eq('id',g.id));rl()}});}
 function contratoModal(k,rl){const novo=!k;k=k||{cliente_id:'',titulo:'',servicos:'',valor_mensal:'',inicio:hoje(),fim:'',status:'ativo',arquivo:'',notas:''};
  const{ov}=modal(novo?'Novo contrato':k.titulo,`<div class="g2">${fl('Cliente',sel('cliente_id',optClientes(),k.cliente_id||''))}${fl('Título',inp('titulo',k.titulo,'text','required placeholder="Ex.: Marketing 360 · 2027"'))}${fl('Valor mensal (R$)',inp('valor_mensal',k.valor_mensal,'number','step="0.01" min="0"'))}${fl('Status',sel('status',[['ativo','Ativo'],['rascunho','Rascunho'],['encerrado','Encerrado']],k.status))}${fl('Início',inp('inicio',k.inicio,'date'))}${fl('Fim',inp('fim',k.fim,'date'))}</div>`+fl('Serviços incluídos',txa('servicos',k.servicos,'style="min-height:70px"'))+
   fl('Arquivo do contrato (PDF)',`<div class="row">${k.arquivo?`<button type="button" class="btn o sm" id="ver">📎 Abrir arquivo</button>`:''}<input type="file" id="kf" accept="application/pdf,image/*,.doc,.docx"></div><input type="hidden" name="arquivo" value="${esc(k.arquivo)}">`)+fl('Anotações',txa('notas',k.notas,'style="min-height:70px"')),
