@@ -188,7 +188,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='2';
+const VER='3';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -297,7 +297,7 @@ function modal(title,body,{onSave,onDel,saveTxt='Salvar',extra=''}={}){
  ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
  ov.querySelector('.x').onclick=close;ov.querySelector('[data-a=x]').onclick=close;
  const form=ov.querySelector('form');form.onsubmit=e=>{e.preventDefault();ov.querySelector('[data-a=ok]')?.click()};
- if(onSave)ov.querySelector('[data-a=ok]').onclick=async()=>{if(!form.reportValidity())return;const b=ov.querySelector('[data-a=ok]');b.disabled=true;try{if(await onSave(readForm(form),form)!==false)close()}catch(e){}finally{b.disabled=false}};
+ if(onSave)ov.querySelector('[data-a=ok]').onclick=async()=>{if(!form.reportValidity())return;const b=ov.querySelector('[data-a=ok]');b.disabled=true;try{if(await onSave(readForm(form),form)!==false)close()}catch(e){console.error(e);if(!(e&&e.code!==undefined))toast("Não salvou: "+(e&&e.message||e),true)}finally{b.disabled=false}};
  if(onDel)ov.querySelector('[data-a=del]').onclick=async()=>{if(!confirm('Apagar mesmo? Não dá pra desfazer.'))return;try{await onDel();close()}catch(e){}};
  setTimeout(()=>form.querySelector('input:not([type=hidden]),textarea,select')?.focus(),30);
  return{ov,form,close}}
@@ -425,7 +425,7 @@ async function clientesView(m){
  m.querySelectorAll('[data-c]').forEach(r=>r.onclick=()=>clienteModal(C(r.dataset.c)));}
 function clienteModal(c){const novo=!c;c=c||{nome:'',contato:'',telefone:'',email:'',instagram:'',areas:[],status:'ativo',notas:''};
  modal(novo?'Novo cliente':c.nome,fl('Nome da marca',inp('nome',c.nome,'text','required'))+`<div class="g2">${fl('Pessoa de contato',inp('contato',c.contato))}${fl('Telefone / WhatsApp',inp('telefone',c.telefone,'tel'))}${fl('E-mail',inp('email',c.email,'email'))}${fl('Instagram',inp('instagram',c.instagram,'text','placeholder="@marca"'))}</div>`+fl('Áreas que a escolta* cuida',chks('areas',ST.areas.map(a=>[a.id,a.nome]),c.areas))+fl('Status',sel('status',[['ativo','Ativo'],['pausado','Pausado'],['encerrado','Encerrado']],c.status))+fl('Anotações',txa('notas',c.notas)),
- {onSave:async(f,form)=>{const row={nome:f.nome.trim(),contato:f.contato,telefone:f.telefone,email:f.email,instagram:f.instagram,areas:f.areas,status:f.status,notas:f.notas};
+ {onSave:async f=>{const row={nome:f.nome.trim(),contato:f.contato,telefone:f.telefone,email:f.email,instagram:f.instagram,areas:f.areas,status:f.status,notas:f.notas};
    if(novo)await q(SB.from('clientes').insert(row));else await q(SB.from('clientes').update(row).eq('id',c.id));await loadBase();toast('Salvo');render('clientes')},
   onDel:novo?null:async()=>{await q(SB.from('clientes').delete().eq('id',c.id));await loadBase();render('clientes')}});}
 
@@ -448,7 +448,7 @@ function leadModal(l,rl,etapa,askWhy){const novo=!l;l=l||{nome:'',empresa:'',cid
  const {ov}=modal(novo?'Novo lead':l.nome,`<div class="g2">${fl('Nome',inp('nome',l.nome,'text','required'))}${fl('Empresa',inp('empresa',l.empresa))}${fl('Cidade / de onde é',inp('cidade',l.cidade))}${fl('Telefone / WhatsApp',inp('telefone',l.telefone,'tel'))}${fl('E-mail',inp('email',l.email,'email'))}${fl('Instagram',inp('instagram',l.instagram))}${fl('Como chegou (origem)',inp('origem',l.origem,'text','list="origens" placeholder="Indicação, Instagram, Facebook, Promp…"'))}${fl('Interesse / serviço',inp('servico',l.servico,'text','placeholder="Social media, site…"'))}${fl('Valor estimado (R$/mês)',inp('valor',l.valor,'number','step="0.01" min="0"'))}${fl('Etapa',sel('etapa',ETAPAS,l.etapa))}</div>`+
   `<datalist id="origens"><option>Indicação</option><option>Instagram</option><option>Anúncio</option><option>Site</option><option>WhatsApp</option><option>Evento</option><option>Facebook</option><option>Promp</option></datalist>`+
   fl('Orçamento, documentos e fotos',`<div class="mg" id="ag"></div><input type="file" id="af" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" style="margin-top:8px"><div class="muted" style="font-size:13px;margin-top:4px">Os arquivos escolhidos sobem quando você clicar em Salvar.</div>`)+fl('Por que fechou ou não fechou?',txa('motivo',l.motivo,'placeholder="Ex.: achou caro, voltou depois, fechou pelo case da Preciarts…"'))+fl('Anotações gerais',txa('notas',l.notas)),
- {onSave:async f=>{const row={nome:f.nome.trim(),empresa:f.empresa,cidade:f.cidade,email:f.email,telefone:f.telefone,instagram:f.instagram,origem:f.origem,servico:f.servico,valor:f.valor===''?null:Number(f.valor),etapa:f.etapa,motivo:f.motivo,notas:f.notas,atualizado_em:new Date().toISOString()};
+ {onSave:async(f,form)=>{const row={nome:f.nome.trim(),empresa:f.empresa,cidade:f.cidade,email:f.email,telefone:f.telefone,instagram:f.instagram,origem:f.origem,servico:f.servico,valor:f.valor===''?null:Number(f.valor),etapa:f.etapa,motivo:f.motivo,notas:f.notas,atualizado_em:new Date().toISOString()};
    let id=l.id;if(novo)id=(await q(SB.from('leads').insert(row).select('id').single())).id;else await q(SB.from('leads').update(row).eq('id',l.id));
    for(const file of form.querySelector('#af').files)await upLead(id,file);toast('Salvo');rl()},
   onDel:novo?null:async()=>{const fs=await listLead(l.id);await q(SB.from('leads').delete().eq('id',l.id));if(fs.length)await SB.storage.from('midia').remove(fs.map(x=>x.path));rl()},
