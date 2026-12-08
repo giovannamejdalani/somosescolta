@@ -188,6 +188,10 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
+const VER='2';
+const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
+chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
+
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SB=createClient('https://xmhxrrwizfnxixexwplh.supabase.co','sb_publishable_euGLqOwvJDIABKt-poXMOQ_suFd1Mq7');
 window.SB=SB;
