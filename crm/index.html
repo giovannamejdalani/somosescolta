@@ -120,7 +120,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 .rs .ms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .rs .ms img,.rs .ms video,.mg img,.mg video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--bg)}
 .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.mg .mi{position:relative}.mg .mi button{position:absolute;top:4px;right:4px;border:0;background:rgba(10,10,10,.75);color:#fff;border-radius:99px;width:24px;height:24px;font-weight:800}
+.mg .mi{position:relative}.mg .fi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:1;border-radius:8px;background:var(--bg);border:1px solid var(--line,#e5e5e5);padding:8px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;word-break:break-word}.mg .fi span{font-size:28px}.mg .mi button{position:absolute;top:4px;right:4px;border:0;background:rgba(10,10,10,.75);color:#fff;border-radius:99px;width:24px;height:24px;font-weight:800}
 /* chat */
 .chat{display:grid;grid-template-columns:220px 1fr;gap:14px;height:calc(100vh - 140px);min-height:420px}
 .chs{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:8px;overflow:auto}
@@ -421,18 +421,19 @@ async function clientesView(m){
  m.querySelectorAll('[data-c]').forEach(r=>r.onclick=()=>clienteModal(C(r.dataset.c)));}
 function clienteModal(c){const novo=!c;c=c||{nome:'',contato:'',telefone:'',email:'',instagram:'',areas:[],status:'ativo',notas:''};
  modal(novo?'Novo cliente':c.nome,fl('Nome da marca',inp('nome',c.nome,'text','required'))+`<div class="g2">${fl('Pessoa de contato',inp('contato',c.contato))}${fl('Telefone / WhatsApp',inp('telefone',c.telefone,'tel'))}${fl('E-mail',inp('email',c.email,'email'))}${fl('Instagram',inp('instagram',c.instagram,'text','placeholder="@marca"'))}</div>`+fl('Áreas que a escolta* cuida',chks('areas',ST.areas.map(a=>[a.id,a.nome]),c.areas))+fl('Status',sel('status',[['ativo','Ativo'],['pausado','Pausado'],['encerrado','Encerrado']],c.status))+fl('Anotações',txa('notas',c.notas)),
- {onSave:async f=>{const row={nome:f.nome.trim(),contato:f.contato,telefone:f.telefone,email:f.email,instagram:f.instagram,areas:f.areas,status:f.status,notas:f.notas};
+ {onSave:async(f,form)=>{const row={nome:f.nome.trim(),contato:f.contato,telefone:f.telefone,email:f.email,instagram:f.instagram,areas:f.areas,status:f.status,notas:f.notas};
    if(novo)await q(SB.from('clientes').insert(row));else await q(SB.from('clientes').update(row).eq('id',c.id));await loadBase();toast('Salvo');render('clientes')},
   onDel:novo?null:async()=>{await q(SB.from('clientes').delete().eq('id',c.id));await loadBase();render('clientes')}});}
 
 /* ================= LEADS ================= */
 async function leadsView(m){
  const ls=await q(SB.from('leads').select('*').order('atualizado_em',{ascending:false}));
+ const{data:lf}=await SB.storage.from('midia').list('leads',{limit:1000});const temAnx=new Set((lf||[]).map(x=>x.name));
  const fe=ls.filter(l=>l.etapa==='fechado').length,pe=ls.filter(l=>l.etapa==='perdido').length,tx=fe+pe?Math.round(fe/(fe+pe)*100):0;
  m.innerHTML=head('Leads','<button class="btn" id="nl">+ Novo lead</button>')+
  `<div class="cards" style="margin-bottom:18px"><div class="card stat"><div class="n">${ls.length}</div><div class="t">leads no total</div></div><div class="card stat g"><div class="n">${fe}</div><div class="t">fecharam</div></div><div class="card stat"><div class="n">${tx}%</div><div class="t">taxa de fechamento</div></div></div>
  <div class="filters"><input class="in" id="ls" placeholder="Buscar nome, empresa, cidade…" style="min-width:240px"></div>
- <div class="board" id="lb">${ETAPAS.map(([k,t])=>{const L=ls.filter(l=>l.etapa===k);return `<div class="col" data-e="${k}"><h3>${t} <small>${L.length}</small></h3>${L.map(l=>`<div class="tk ld" draggable="true" data-l="${l.id}" style="--c:${k==='fechado'?'var(--gd)':k==='perdido'?'var(--r)':'var(--b)'}" data-s="${esc((l.nome+' '+l.empresa+' '+l.cidade).toLowerCase())}"><div class="nm">${esc(l.nome)}</div><div class="co">${esc([l.empresa,l.cidade].filter(Boolean).join(' · '))}</div><div class="meta">${l.origem?`<span class="chip">${esc(l.origem)}</span>`:''}${l.valor?`<span class="chip">${money(l.valor)}</span>`:''}</div>${l.motivo&&['fechado','perdido'].includes(k)?`<div class="muted" style="font-size:13px">“${esc(l.motivo.slice(0,90))}”</div>`:''}</div>`).join('')}<button class="add" data-add="${k}">+ Adicionar</button></div>`}).join('')}</div>`;
+ <div class="board" id="lb">${ETAPAS.map(([k,t])=>{const L=ls.filter(l=>l.etapa===k);return `<div class="col" data-e="${k}"><h3>${t} <small>${L.length}</small></h3>${L.map(l=>`<div class="tk ld" draggable="true" data-l="${l.id}" style="--c:${k==='fechado'?'var(--gd)':k==='perdido'?'var(--r)':'var(--b)'}" data-s="${esc((l.nome+' '+l.empresa+' '+l.cidade).toLowerCase())}"><div class="nm">${esc(l.nome)}</div><div class="co">${esc([l.empresa,l.cidade].filter(Boolean).join(' · '))}</div><div class="meta">${l.origem?`<span class="chip">${esc(l.origem)}</span>`:''}${l.valor?`<span class="chip">${money(l.valor)}</span>`:''}${temAnx.has(l.id)?'<span class="chip">📎 anexos</span>':''}</div>${l.motivo&&['fechado','perdido'].includes(k)?`<div class="muted" style="font-size:13px">“${esc(l.motivo.slice(0,90))}”</div>`:''}</div>`).join('')}<button class="add" data-add="${k}">+ Adicionar</button></div>`}).join('')}</div>`;
  const rl=()=>render('leads');
  $('#nl').onclick=()=>leadModal(null,rl);
  m.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>leadModal(null,rl,b.dataset.add));
@@ -442,12 +443,21 @@ async function leadsView(m){
 function leadModal(l,rl,etapa,askWhy){const novo=!l;l=l||{nome:'',empresa:'',cidade:'',email:'',telefone:'',instagram:'',origem:'',servico:'',valor:'',etapa:etapa||'novo',motivo:'',notas:''};
  const {ov}=modal(novo?'Novo lead':l.nome,`<div class="g2">${fl('Nome',inp('nome',l.nome,'text','required'))}${fl('Empresa',inp('empresa',l.empresa))}${fl('Cidade / de onde é',inp('cidade',l.cidade))}${fl('Telefone / WhatsApp',inp('telefone',l.telefone,'tel'))}${fl('E-mail',inp('email',l.email,'email'))}${fl('Instagram',inp('instagram',l.instagram))}${fl('Como chegou (origem)',inp('origem',l.origem,'text','list="origens" placeholder="Indicação, Instagram, anúncio…"'))}${fl('Interesse / serviço',inp('servico',l.servico,'text','placeholder="Social media, site…"'))}${fl('Valor estimado (R$/mês)',inp('valor',l.valor,'number','step="0.01" min="0"'))}${fl('Etapa',sel('etapa',ETAPAS,l.etapa))}</div>`+
   `<datalist id="origens"><option>Indicação</option><option>Instagram</option><option>Anúncio</option><option>Site</option><option>WhatsApp</option><option>Evento</option></datalist>`+
-  fl('Por que fechou ou não fechou?',txa('motivo',l.motivo,'placeholder="Ex.: achou caro, voltou depois, fechou pelo case da Preciarts…"'))+fl('Anotações gerais',txa('notas',l.notas)),
+  fl('Orçamento, documentos e fotos',`<div class="mg" id="ag"></div><input type="file" id="af" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" style="margin-top:8px"><div class="muted" style="font-size:13px;margin-top:4px">Os arquivos escolhidos sobem quando você clicar em Salvar.</div>`)+fl('Por que fechou ou não fechou?',txa('motivo',l.motivo,'placeholder="Ex.: achou caro, voltou depois, fechou pelo case da Preciarts…"'))+fl('Anotações gerais',txa('notas',l.notas)),
  {onSave:async f=>{const row={nome:f.nome.trim(),empresa:f.empresa,cidade:f.cidade,email:f.email,telefone:f.telefone,instagram:f.instagram,origem:f.origem,servico:f.servico,valor:f.valor===''?null:Number(f.valor),etapa:f.etapa,motivo:f.motivo,notas:f.notas,atualizado_em:new Date().toISOString()};
-   if(novo)await q(SB.from('leads').insert(row));else await q(SB.from('leads').update(row).eq('id',l.id));toast('Salvo');rl()},
-  onDel:novo?null:async()=>{await q(SB.from('leads').delete().eq('id',l.id));rl()},
+   let id=l.id;if(novo)id=(await q(SB.from('leads').insert(row).select('id').single())).id;else await q(SB.from('leads').update(row).eq('id',l.id));
+   for(const file of form.querySelector('#af').files)await upLead(id,file);toast('Salvo');rl()},
+  onDel:novo?null:async()=>{const fs=await listLead(l.id);await q(SB.from('leads').delete().eq('id',l.id));if(fs.length)await SB.storage.from('midia').remove(fs.map(x=>x.path));rl()},
   extra:!novo&&l.telefone?`<a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${esc(l.telefone.replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''});
- if(askWhy)setTimeout(()=>ov.querySelector('[name=motivo]').focus(),60);}
+ if(askWhy)setTimeout(()=>ov.querySelector('[name=motivo]').focus(),60);
+ const g=ov.querySelector('#ag');
+ const drawA=async()=>{if(novo){g.innerHTML='<span class="muted" style="font-size:14px">Nenhum arquivo ainda.</span>';return}const fs=await listLead(l.id);
+  g.innerHTML=fs.map(x=>`<div class="mi">${/\.(png|jpe?g|webp|gif)$/i.test(x.path)?`<img data-src="${esc(x.path)}" data-open="${esc(x.path)}" alt="${esc(x.nome)}" style="cursor:zoom-in">`:`<div class="fi" data-open="${esc(x.path)}"><span>${/\.pdf$/i.test(x.path)?'📄':'📎'}</span>${esc(x.nome)}</div>`}<button type="button" data-rm="${esc(x.path)}" aria-label="Remover">×</button></div>`).join('')||'<span class="muted" style="font-size:14px">Nenhum arquivo ainda.</span>';hydrate(g)};
+ drawA();
+ g.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(b){if(!confirm('Remover esse arquivo?'))return;await SB.storage.from('midia').remove([b.dataset.rm]);toast('Arquivo removido');drawA();return}const o=e.target.closest('[data-open]');if(o){const u=await signed(o.dataset.open);if(u)window.open(u,'_blank')}});}
+async function listLead(id){const{data}=await SB.storage.from('midia').list('leads/'+id,{limit:200,sortBy:{column:'created_at',order:'asc'}});return(data||[]).filter(x=>x.id).map(x=>({path:`leads/${id}/${x.name}`,nome:x.name.replace(/^\d+-/,'')}))}
+async function upLead(id,file){const nm=file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'-').slice(-80)||'arquivo';
+ toast('Enviando '+file.name+'…');const{error}=await SB.storage.from('midia').upload(`leads/${id}/${Date.now()}-${nm}`,file,{contentType:file.type||undefined});if(error){toast('Não subiu: '+error.message,true);throw error}}
 
 /* ================= CONTRATOS ================= */
 async function contratosView(m){
