@@ -188,7 +188,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='4';
+const VER='5';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -402,12 +402,13 @@ function dnd(scope,colSel,attr,onDrop){let drag=null;
 async function agendaView(m){
  const s=ST.agS||(ST.agS=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)})());
  const days=[...Array(7)].map((_,i)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+i);return iso(d)});
- const ts=await q(SB.from('tarefas').select('*').eq('area','social').gte('data',days[0]).lte('data',days[6]).order('criado_em'));
- const cls=ST.clientes.filter(c=>c.status!=='encerrado'&&c.areas.includes('social'));
+ const[ts,kAt]=await Promise.all([q(SB.from('tarefas').select('*').eq('area','social').gte('data',days[0]).lte('data',days[6]).order('criado_em')),isDona()?SB.from('contratos').select('cliente_id').eq('status','ativo').then(r=>r.data||[]):Promise.resolve([]),loadBase()]);
+ const comK=new Set(kAt.map(k=>k.cliente_id).filter(Boolean));
+ const cls=ST.clientes.filter(c=>c.status!=='encerrado'&&(c.areas.includes('social')||comK.has(c.id)||!c.areas.length||ts.some(t=>t.cliente_id===c.id)));
  const h=hoje(),dn=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
  const rows=[...cls.map(c=>[c.id,c.nome]),...(ts.some(t=>!t.cliente_id)?[['','Sem cliente']]:[])];
  m.innerHTML=head('Agenda social media',`<div class="row"><button class="btn o sm" id="pw">← Semana</button><button class="btn o sm" id="hj">Hoje</button><button class="btn o sm" id="nw">Semana →</button></div>`)+
- `<p class="muted" style="margin:-8px 0 14px">Semana de ${fdate(days[0])} a ${fdate(days[6])}. Cada linha é um cliente. Clique no <b>+</b> de um dia pra agendar.${isDona()?' Pra um cliente aparecer aqui, marque “Social media” nas áreas dele em Clientes.':''}</p>`+
+ `<p class="muted" style="margin:-8px 0 14px">Semana de ${fdate(days[0])} a ${fdate(days[6])}. Cada linha é um cliente. Clique no <b>+</b> de um dia pra agendar.${isDona()?' Todo cliente novo e todo cliente com contrato ativo entra aqui sozinho.':''}</p>`+
  (rows.length?`<div class="ag"><table><thead><tr><th>Cliente</th>${days.map((d,i)=>`<th class="${d===h?'today':''}">${dn[i]} ${fdate(d)}</th>`).join('')}</tr></thead><tbody>${rows.map(([cid,cn])=>`<tr><td class="cl">${esc(cn)}</td>${days.map(d=>`<td>${ts.filter(t=>(t.cliente_id||'')===cid&&t.data===d).map(t=>`<div class="it${t.status==='feito'?' feito':''}" data-t="${t.id}" title="${esc(nome(P(t.responsavel)))}">${esc(t.tipo!=='tarefa'?t.tipo+' · ':'')}${esc(t.titulo)}</div>`).join('')}<button class="plus" data-c="${cid}" data-d="${d}" aria-label="Agendar">+</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum cliente com Social media ainda. Cadastre em <b>Clientes</b> e marque a área “Social media”.</div>');
  const rl=()=>render('agenda');
  const mv=n=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);ST.agS=iso(d);rl()};
@@ -423,7 +424,7 @@ async function clientesView(m){
  if(!isDona())return;
  $('#nc').onclick=()=>clienteModal();
  m.querySelectorAll('[data-c]').forEach(r=>r.onclick=()=>clienteModal(C(r.dataset.c)));}
-function clienteModal(c){const novo=!c;c=c||{nome:'',contato:'',telefone:'',email:'',instagram:'',areas:[],status:'ativo',notas:''};
+function clienteModal(c){const novo=!c;c=c||{nome:'',contato:'',telefone:'',email:'',instagram:'',areas:['social'],status:'ativo',notas:''};
  modal(novo?'Novo cliente':c.nome,fl('Nome da marca',inp('nome',c.nome,'text','required'))+`<div class="g2">${fl('Pessoa de contato',inp('contato',c.contato))}${fl('Telefone / WhatsApp',inp('telefone',c.telefone,'tel'))}${fl('E-mail',inp('email',c.email,'email'))}${fl('Instagram',inp('instagram',c.instagram,'text','placeholder="@marca"'))}</div>`+fl('Áreas que a escolta* cuida',chks('areas',ST.areas.map(a=>[a.id,a.nome]),c.areas))+fl('Status',sel('status',[['ativo','Ativo'],['pausado','Pausado'],['encerrado','Encerrado']],c.status))+fl('Anotações',txa('notas',c.notas)),
  {onSave:async f=>{const row={nome:f.nome.trim(),contato:f.contato,telefone:f.telefone,email:f.email,instagram:f.instagram,areas:f.areas,status:f.status,notas:f.notas};
    if(novo)await q(SB.from('clientes').insert(row));else await q(SB.from('clientes').update(row).eq('id',c.id));await loadBase();toast('Salvo');render('clientes')},
@@ -489,11 +490,13 @@ function gastoModal(g,rl){const novo=!g;g=g||{nome:'',categoria:'Ferramenta',val
    if(novo)await q(SB.from('gastos').insert(row));else await q(SB.from('gastos').update(row).eq('id',g.id));toast('Salvo');rl()},
   onDel:novo?null:async()=>{await q(SB.from('gastos').delete().eq('id',g.id));rl()}});}
 function contratoModal(k,rl){const novo=!k;k=k||{cliente_id:'',titulo:'',servicos:'',valor_mensal:'',inicio:hoje(),fim:'',status:'ativo',arquivo:'',notas:''};
- const{ov}=modal(novo?'Novo contrato':k.titulo,`<div class="g2">${fl('Cliente',sel('cliente_id',optClientes(),k.cliente_id||''))}${fl('Título',inp('titulo',k.titulo,'text','required placeholder="Ex.: Marketing 360 · 2027"'))}${fl('Valor mensal (R$)',inp('valor_mensal',k.valor_mensal,'number','step="0.01" min="0"'))}${fl('Status',sel('status',[['ativo','Ativo'],['rascunho','Rascunho'],['encerrado','Encerrado']],k.status))}${fl('Início',inp('inicio',k.inicio,'date'))}${fl('Fim',inp('fim',k.fim,'date'))}</div>`+fl('Serviços incluídos',txa('servicos',k.servicos,'style="min-height:70px"'))+
+ const{ov}=modal(novo?'Novo contrato':k.titulo,`<div class="g2">${fl('Cliente',sel('cliente_id',optClientes('— cliente novo / sem cliente —'),k.cliente_id||''))}${fl('Ou cadastrar cliente novo',inp('novo_cliente','','text','placeholder="Nome da marca (entra em Clientes e na agenda)"'))}${fl('Título',inp('titulo',k.titulo,'text','required placeholder="Ex.: Marketing 360 · 2027"'))}${fl('Valor mensal (R$)',inp('valor_mensal',k.valor_mensal,'number','step="0.01" min="0"'))}${fl('Status',sel('status',[['ativo','Ativo'],['rascunho','Rascunho'],['encerrado','Encerrado']],k.status))}${fl('Início',inp('inicio',k.inicio,'date'))}${fl('Fim',inp('fim',k.fim,'date'))}</div>`+fl('Serviços incluídos',txa('servicos',k.servicos,'style="min-height:70px"'))+
   fl('Arquivo do contrato (PDF)',`<div class="row">${k.arquivo?`<button type="button" class="btn o sm" id="ver">📎 Abrir arquivo</button>`:''}<input type="file" id="kf" accept="application/pdf,image/*,.doc,.docx"></div><input type="hidden" name="arquivo" value="${esc(k.arquivo)}">`)+fl('Anotações',txa('notas',k.notas,'style="min-height:70px"')),
  {onSave:async(f,form)=>{const file=form.querySelector('#kf').files[0];if(file)f.arquivo=await upload(file,'contratos');
+   if(!f.cliente_id&&f.novo_cliente.trim()){const nc=await q(SB.from('clientes').insert({nome:f.novo_cliente.trim(),areas:['social'],status:'ativo'}).select('id').single());f.cliente_id=nc.id}
+   else if(f.cliente_id&&f.status==='ativo'&&C(f.cliente_id)&&C(f.cliente_id).status!=='ativo')await q(SB.from('clientes').update({status:'ativo'}).eq('id',f.cliente_id));
    const row={cliente_id:nul(f.cliente_id),titulo:f.titulo.trim(),servicos:f.servicos,valor_mensal:f.valor_mensal===''?null:Number(f.valor_mensal),inicio:nul(f.inicio),fim:nul(f.fim),status:f.status,arquivo:f.arquivo,notas:f.notas};
-   if(novo)await q(SB.from('contratos').insert(row));else await q(SB.from('contratos').update(row).eq('id',k.id));toast('Salvo');rl()},
+   if(novo)await q(SB.from('contratos').insert(row));else await q(SB.from('contratos').update(row).eq('id',k.id));await loadBase();toast('Salvo');rl()},
   onDel:novo?null:async()=>{await q(SB.from('contratos').delete().eq('id',k.id));rl()}});
  ov.querySelector('#ver')?.addEventListener('click',async()=>{const u=await signed(k.arquivo);if(u)window.open(u,'_blank')});}
 
