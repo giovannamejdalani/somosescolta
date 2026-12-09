@@ -188,7 +188,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='5';
+const VER='6';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -280,7 +280,7 @@ addEventListener('hashchange',()=>{if(ST.me){const v=location.hash.slice(1)||'in
 function go(v){if(location.hash.slice(1)!==v)location.hash=v;render(v)}
 async function render(v){
  ST.cur=v;$$('.nav').forEach(n=>n.setAttribute('aria-current',n.dataset.v===v?'page':'false'));
- const m=$('#main');if(!m)return;m.innerHTML='<p class="muted">Carregando…</p>';
+ const m0=$('#main');if(!m0)return;const m=m0.cloneNode(false);m0.replaceWith(m);m.innerHTML='<p class="muted">Carregando…</p>';
  const ci=v.indexOf(':'),k=ci<0?v:v.slice(0,ci),arg=ci<0?undefined:v.slice(ci+1);
  const V={inicio,minha,chat:chatView,area:areaView,agenda:agendaView,clientes:clientesView,leads:leadsView,contratos:contratosView,resultados:resultadosView,equipe:equipeView}[k];
  if(!V||(!isDona()&&['leads','contratos','resultados','equipe'].includes(k))){m.innerHTML='<div class="empty">Essa página não existe ou é só da Gio.</div>';return}
