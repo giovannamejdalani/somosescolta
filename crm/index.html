@@ -188,7 +188,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='6';
+const VER='7';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -256,7 +256,7 @@ SB.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){authView('nova');r
 
 /* ================= SHELL ================= */
 function navItems(){
- const d=isDona();const it=[['inicio','⌂','Início'],['minha',d?'★':'✓',d?'Minha área':'Minhas tarefas'],['chat','💬','Chat']];
+ const d=isDona();const it=[['inicio','⌂','Início'],['minha',d?'★':'✓',d?'Minha área':'Minhas tarefas'],['chat','💬','Chat'],['reunioes','☎','Reuniões']];
  const ar=ST.areas.filter(a=>d||ST.me.areas.includes(a.id));
  return {it,ar,d}}
 function shell(){
@@ -282,7 +282,7 @@ async function render(v){
  ST.cur=v;$$('.nav').forEach(n=>n.setAttribute('aria-current',n.dataset.v===v?'page':'false'));
  const m0=$('#main');if(!m0)return;const m=m0.cloneNode(false);m0.replaceWith(m);m.innerHTML='<p class="muted">Carregando…</p>';
  const ci=v.indexOf(':'),k=ci<0?v:v.slice(0,ci),arg=ci<0?undefined:v.slice(ci+1);
- const V={inicio,minha,chat:chatView,area:areaView,agenda:agendaView,clientes:clientesView,leads:leadsView,contratos:contratosView,resultados:resultadosView,equipe:equipeView}[k];
+ const V={inicio,minha,chat:chatView,area:areaView,agenda:agendaView,clientes:clientesView,leads:leadsView,contratos:contratosView,resultados:resultadosView,equipe:equipeView,reunioes:reunioesView}[k];
  if(!V||(!isDona()&&['leads','contratos','resultados','equipe'].includes(k))){m.innerHTML='<div class="empty">Essa página não existe ou é só da Gio.</div>';return}
  try{await V(m,arg)}catch(e){console.error(e);m.innerHTML='<div class="empty">Não deu pra carregar. Tenta de novo.</div>'}}
 const head=(t,btns='')=>`<div class="top"><h1>${t}<span class="dot">.</span></h1>${btns}</div>`;
@@ -350,9 +350,11 @@ async function inicio(m){
  const late=base.filter(t=>t.data&&t.data<h),tod=base.filter(t=>t.data===h),rev=ts.filter(t=>t.status==='revisao'&&(isDona()||t.responsavel===ST.me.id||t.criado_por===ST.me.id));
  const ms=await q(SB.from('mensagens').select('*').contains('mencoes',[ST.me.id]).order('criado_em',{ascending:false}).limit(6));
  let leadsH='';if(isDona()){const ls=await q(SB.from('leads').select('etapa'));const ab=ls.filter(l=>!['fechado','perdido'].includes(l.etapa)).length;leadsH=`<div class="card stat g"><div class="n">${ab}</div><div class="t">leads em aberto</div></div>`}
+ let rh=[];try{const r=await SB.from('reunioes').select('*').eq('data',h).neq('status','cancelada').order('hora',{nullsFirst:true});rh=(r.data||[]).filter(x=>isDona()||x.participantes.includes(ST.me.id)||x.criado_por===ST.me.id)}catch(e){}
  const hr=new Date().getHours();
  m.innerHTML=head(`${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}, ${esc(nome(ST.me).split(' ')[0])}`,`<button class="btn" id="nt">+ Nova tarefa</button>`)+
  `<div class="cards"><div class="card stat b"><div class="n">${tod.length}</div><div class="t">${isDona()?'tarefas do time pra hoje':'suas tarefas pra hoje'}</div></div><div class="card stat"><div class="n" style="color:${late.length?'var(--r)':'inherit'}">${late.length}</div><div class="t">atrasadas</div></div><div class="card stat"><div class="n">${rev.length}</div><div class="t">em revisão</div></div>${leadsH}</div>
+ ${rh.length?`<div class="sec">Reuniões de hoje</div><div class="list">${rh.map(x=>`<div class="card" style="cursor:pointer" data-go="reunioes"><b>${x.hora?x.hora.slice(0,5)+' · ':''}${esc(x.titulo)}</b><div class="muted" style="font-size:13px">${esc([C(x.cliente_id)?.nome,x.com,x.local].filter(Boolean).join(' · '))}</div></div>`).join('')}</div>`:''}
  <div class="sec">Atrasadas e pra hoje</div><div class="list" id="lt">${[...late,...tod].map(tkCard).join('')||'<div class="empty">Nada atrasado nem pra hoje. 🎉</div>'}</div>
  <div class="sec">Próximas ${isDona()?'do time':'suas'}</div><div class="list" id="nx">${base.filter(t=>!t.data||t.data>h).slice(0,12).map(tkCard).join('')||'<div class="empty">Sem próximas tarefas.</div>'}</div>
  <div class="sec">Te marcaram no chat</div><div class="list">${ms.map(x=>`<div class="card" style="cursor:pointer" data-go="chat:${esc(x.canal)}"><div class="row">${av(P(x.autor),1)}<b>${esc(nome(P(x.autor)))}</b><span class="muted" style="font-size:12px">${new Date(x.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></div><div style="margin-top:4px">${esc(x.texto).slice(0,220)}</div></div>`).join('')||'<div class="empty">Nenhuma menção recente.</div>'}</div>`;
@@ -415,6 +417,37 @@ async function agendaView(m){
  $('#pw').onclick=()=>mv(-7);$('#nw').onclick=()=>mv(7);$('#hj').onclick=()=>{ST.agS=null;rl()};
  m.addEventListener('click',e=>{const p=e.target.closest('.plus');if(p){taskModal(null,rl,{area:'social',cliente_id:p.dataset.c,data:p.dataset.d,tipo:'post',responsavel:''});return}
   const it=e.target.closest('[data-t]');if(it)taskModal(ts.find(t=>t.id===it.dataset.t),rl)});}
+
+
+/* ================= REUNIÕES ================= */
+async function reunioesView(m){
+ const h=hoje();let rs=[],err=false;
+ try{const r=await SB.from('reunioes').select('*').order('data',{ascending:true}).order('hora',{ascending:true,nullsFirst:true});if(r.error)throw r.error;rs=r.data}catch(e){err=true}
+ const vis=rs.filter(x=>isDona()||x.participantes.includes(ST.me.id)||x.criado_por===ST.me.id);
+ const prox=vis.filter(x=>x.data>=h&&x.status==='agendada'),pass=vis.filter(x=>!(x.data>=h&&x.status==='agendada')).reverse();
+ const dn=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+ const card=x=>{const d=new Date(x.data+'T12:00');const quem=x.participantes.map(P).filter(Boolean);return `<div class="card rn${x.data===h&&x.status==='agendada'?' hoje':''}" data-r="${x.id}" style="cursor:pointer;display:flex;gap:14px;align-items:flex-start${x.status==='cancelada'?';opacity:.55':''}"><div style="min-width:58px;text-align:center;border-radius:10px;padding:6px 4px;background:${x.data===h?'var(--b)':'var(--bg)'};color:${x.data===h?'#fff':'inherit'}"><div style="font-size:12px;font-weight:700">${dn[d.getDay()]}</div><div style="font-size:22px;font-weight:800;line-height:1.1">${d.getDate()}</div><div style="font-size:11px">${fdate(x.data).slice(3)}</div></div><div style="flex:1;min-width:0"><div style="font-weight:800">${x.hora?x.hora.slice(0,5)+' · ':''}${esc(x.titulo)}</div><div class="muted" style="font-size:14px">${esc([C(x.cliente_id)?.nome,x.com].filter(Boolean).join(' · '))}${x.local?` · ${/^https?:/.test(x.local)?'link da chamada':esc(x.local)}`:''}</div><div class="row" style="gap:4px;margin-top:6px">${quem.map(p=>av(p,1)).join('')}${x.status!=='agendada'?`<span class="chip">${x.status==='feita'?'feita':'cancelada'}</span>`:''}${x.ata?'<span class="chip">📝 ata</span>':''}</div></div></div>`};
+ m.innerHTML=head('Reuniões','<button class="btn" id="nr">+ Nova reunião</button>')+
+  (err?'<div class="empty">A tabela de reuniões ainda não foi criada no banco. Avisa o Claude.</div>':
+  `<div class="sec">Próximas</div><div class="list">${prox.map(card).join('')||'<div class="empty">Nenhuma reunião marcada.</div>'}</div>
+  <div class="sec">Anteriores</div><div class="list">${pass.slice(0,40).map(card).join('')||'<div class="empty">Nada por aqui ainda.</div>'}</div>`);
+ const rl=()=>render('reunioes');
+ $('#nr').onclick=()=>reuniaoModal(null,rl);
+ m.querySelectorAll('[data-r]').forEach(c=>c.onclick=()=>reuniaoModal(vis.find(x=>x.id===c.dataset.r),rl));}
+function reuniaoModal(x,rl){const novo=!x;x=x||{titulo:'',data:hoje(),hora:'',duracao:60,cliente_id:'',com:'',participantes:[ST.me.id],local:'',pauta:'',ata:'',status:'agendada'};
+ const pode=novo||isDona()||x.criado_por===ST.me.id;
+ const{ov}=modal(novo?'Nova reunião':x.titulo,fl('Assunto',inp('titulo',x.titulo,'text','required placeholder="Ex.: Apresentação de proposta, alinhamento mensal"'))+
+  `<div class="g2">${fl('Data',inp('data',x.data,'date','required'))}${fl('Horário',inp('hora',x.hora?x.hora.slice(0,5):'','time'))}${fl('Cliente',sel('cliente_id',optClientes(),x.cliente_id||''))}${fl('Com quem (se não for cliente)',inp('com',x.com,'text','placeholder="Lead, parceiro, fornecedor…"'))}${fl('Duração',sel('duracao',[[30,'30 min'],[45,'45 min'],[60,'1 hora'],[90,'1h30'],[120,'2 horas']],x.duracao||60))}${fl('Status',sel('status',[['agendada','Agendada'],['feita','Feita'],['cancelada','Cancelada']],x.status))}</div>`+
+  fl('Local ou link da chamada',inp('local',x.local,'text','placeholder="Google Meet, endereço…"'))+
+  fl('Quem do time participa',chks('participantes',ST.perfis.map(p=>[p.id,nome(p)]),x.participantes))+
+  fl('Pauta',txa('pauta',x.pauta,'style="min-height:70px" placeholder="O que vai ser falado"'))+
+  fl('Ata / o que ficou combinado',txa('ata',x.ata,'style="min-height:90px" placeholder="Decisões, próximos passos…"')),
+ {onSave:async f=>{const row={titulo:f.titulo.trim(),data:f.data,hora:nul(f.hora),duracao:Number(f.duracao)||60,cliente_id:nul(f.cliente_id),com:f.com,participantes:f.participantes||[],local:f.local.trim(),pauta:f.pauta,ata:f.ata,status:f.status};
+   if(novo)await q(SB.from('reunioes').insert(row));else await q(SB.from('reunioes').update(row).eq('id',x.id));toast('Salvo');rl()},
+  onDel:pode&&!novo?async()=>{await q(SB.from('reunioes').delete().eq('id',x.id));rl()}:null,
+  extra:(!novo&&/^https?:/.test(x.local)?`<a class="btn g" target="_blank" rel="noopener" href="${esc(x.local)}">Chamada</a>`:'')+(!novo?'<button class="btn o" type="button" id="gcal">Google Agenda</button>':'')});
+ ov.querySelector('#gcal')?.addEventListener('click',()=>{const t=(x.hora||'09:00').slice(0,5).replace(':','');const st=new Date(`${x.data}T${(x.hora||'09:00').slice(0,5)}`);const en=new Date(st.getTime()+(x.duracao||60)*6e4);const fmt=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';
+  window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.titulo)+'&dates='+fmt(st)+'/'+fmt(en)+'&ctz=America/Sao_Paulo&details='+encodeURIComponent(x.pauta||'')+'&location='+encodeURIComponent(x.local||''),'_blank')});}
 
 /* ================= CLIENTES ================= */
 async function clientesView(m){

@@ -217,3 +217,18 @@ create table if not exists public.gastos (
 );
 alter table public.gastos enable row level security;
 drop policy if exists g_all on public.gastos; create policy g_all on public.gastos for all to authenticated using (public.e_dona()) with check (public.e_dona());
+-- REUNIÕES
+create table if not exists public.reunioes (
+  id uuid primary key default gen_random_uuid(),
+  titulo text not null, data date not null, hora time, duracao int default 60,
+  cliente_id uuid references public.clientes(id) on delete set null,
+  com text default '', participantes uuid[] not null default '{}',
+  local text default '', pauta text default '', ata text default '',
+  status text default 'agendada' check (status in ('agendada','feita','cancelada')),
+  criado_por uuid default auth.uid(), criado_em timestamptz default now()
+);
+alter table public.reunioes enable row level security;
+drop policy if exists r_sel on public.reunioes; create policy r_sel on public.reunioes for select to authenticated using (public.e_dona() or (public.e_membro() and (auth.uid() = any(participantes) or criado_por=auth.uid())));
+drop policy if exists r_ins on public.reunioes; create policy r_ins on public.reunioes for insert to authenticated with check (public.e_membro());
+drop policy if exists r_upd on public.reunioes; create policy r_upd on public.reunioes for update to authenticated using (public.e_dona() or auth.uid() = any(participantes) or criado_por=auth.uid());
+drop policy if exists r_del on public.reunioes; create policy r_del on public.reunioes for delete to authenticated using (public.e_dona() or criado_por=auth.uid());
