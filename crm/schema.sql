@@ -232,3 +232,6 @@ drop policy if exists r_sel on public.reunioes; create policy r_sel on public.re
 drop policy if exists r_ins on public.reunioes; create policy r_ins on public.reunioes for insert to authenticated with check (public.e_membro());
 drop policy if exists r_upd on public.reunioes; create policy r_upd on public.reunioes for update to authenticated using (public.e_dona() or auth.uid() = any(participantes) or criado_por=auth.uid());
 drop policy if exists r_del on public.reunioes; create policy r_del on public.reunioes for delete to authenticated using (public.e_dona() or criado_por=auth.uid());
+
+grant select, insert, update, delete on public.gastos to authenticated;
+grant select, insert, update, delete on public.reunioes to authenticated;
