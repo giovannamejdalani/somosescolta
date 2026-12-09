@@ -133,7 +133,7 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
  <p class="muted">Adicione, troque a ordem, edite legendas ou apague. Nada vai pro ar até você clicar em <b>Publicar</b>.</p>
  <div class="tabs" id="tabs" role="tablist"></div>
  <div class="bar" id="bar">
-  <button class="btn" id="addb">+ Adicionar imagens</button>
+  <button class="btn" id="addb">+ Adicionar imagens</button><button class="btn o" id="addd" hidden>+ Vídeo do Drive</button>
   <select id="mode" aria-label="Como adicionar">
    <option value="sep">Cada imagem vira um item</option>
    <option value="car">Todas juntas = 1 carrossel</option>
@@ -142,7 +142,7 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
    <option value="top">No começo</option>
    <option value="end">No final</option>
   </select>
-  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple hidden>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple hidden><input type="file" id="vfile" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" multiple hidden>
   <div class="hint" id="hint">Aceita JPG, PNG e PDF (cada página do PDF vira uma imagem; PDF com várias páginas vira carrossel). Você também pode arrastar os arquivos pra cá. No Design: arrastou uma arte pra cima da outra, elas viram um carrossel. Pra mudar a ordem, use as setas ◀ ▶.</div>
  </div>
  <div class="grid" id="grid"></div>
@@ -157,14 +157,14 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
 <div class="busy" id="busy" hidden><div><span class="spin"></span><span id="bmsg">Publicando…</span></div></div>
 
 <script>
-const VER='8';
+const VER='9';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof dirty==='function'&&dirty()))location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
 const OWNER='giovannamejdalani',REPO='somosescolta',BR='main',API='https://api.github.com',RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/`;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOK='';try{TOK=localStorage.getItem('esc_tok')||''}catch(e){}
 let DATA=null,ORIG='',tab='design',files={},previews={},dragI=null;
-const TABS={design:'Design',eventos:'Eventos',textos:'Textos do site'};
+const TABS={design:'Design',eventos:'Eventos',videos:'Vídeos editados',textos:'Textos do site'};
 const SECN={topo:'Topo (primeira tela)',hub:'Somos um hub',servicos:'Teclado (oculto no site)',planos:'Planos',resultados:'Resultados',trabalhos:'Trabalhos',depoimentos:'Depoimentos',como:'Escoltando a sua marca',sites:'Quer um site como esse?',contato:'Rodapé / contato'};
 let TX=null;
 
@@ -226,20 +226,23 @@ $('out').onclick=()=>{if(dirty()&&!confirm('Você tem mudanças não publicadas.
 
 async function load(){
  const txt=await gh(`/repos/${OWNER}/${REPO}/contents/data/site.json?ref=${BR}&t=${Date.now()}`,{accept:'application/vnd.github.raw+json'});
- DATA=JSON.parse(txt);DATA.design=DATA.design||[];DATA.eventos=DATA.eventos||[];DATA.textos=DATA.textos||{};ORIG=JSON.stringify(DATA);files={};previews={};
+ DATA=JSON.parse(txt);DATA.design=DATA.design||[];DATA.eventos=DATA.eventos||[];DATA.videos=DATA.videos||[];DATA.textos=DATA.textos||{};ORIG=JSON.stringify(DATA);files={};previews={};
  try{const h=await gh(`/repos/${OWNER}/${REPO}/contents/index.html?ref=${BR}&t=${Date.now()}`,{accept:'application/vnd.github.raw+json'});const doc=new DOMParser().parseFromString(h,'text/html');TX=[...doc.querySelectorAll('[data-e]')].map(el=>({k:el.dataset.e,t:el.tagName,html:el.innerHTML.trim()}))}catch(e){TX=[]}}
 /* ---------- helpers ---------- */
 const dirty=()=>DATA&&JSON.stringify(DATA)!==ORIG;
 const src=(k,thumb)=>previews[k]||(RAW+'img/'+k+(thumb?'-t':'')+'.jpg');
 function updDock(){const d=dirty();$('dock').hidden=!d;
- if(d){const n=Object.keys(files).filter(p=>!p.endsWith('-t.jpg')).length;$('dmsg').innerHTML=`Mudanças não publicadas${n?` · <b>${n} ${n>1?'imagens novas':'imagem nova'}</b>`:''}`}}
+ if(d){const n=Object.keys(files).filter(p=>!p.endsWith('-t.jpg')&&!p.endsWith('-p.jpg')).length;const nv=Object.keys(files).filter(p=>p.startsWith('vid/')).length,ni=n-nv;$('dmsg').innerHTML=`Mudanças não publicadas${ni?` · <b>${ni} ${ni>1?'imagens novas':'imagem nova'}</b>`:''}${nv?` · <b>${nv} ${nv>1?'vídeos novos':'vídeo novo'}</b>`:''}`}}
 addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
 
 /* ---------- render ---------- */
 function render(){
  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-t="${k}" aria-pressed="${k===tab}">${v} <span class="muted">${Array.isArray(DATA[k])?'('+DATA[k].length+')':''}</span></button>`).join('');
  $('mode').hidden=tab!=='design';$('bar').hidden=tab==='textos';$('grid').classList.toggle('txg',tab==='textos');
+ $('addb').textContent=tab==='videos'?'+ Subir vídeo':'+ Adicionar imagens';$('addd').hidden=tab!=='videos';
+ if(!$('hint').dataset.img)$('hint').dataset.img=$('hint').innerHTML;$('hint').innerHTML=tab==='videos'?'Suba MP4 ou MOV de até 45 MB (exporte em 1080p que fica leve), ou cole o link de um vídeo do Google Drive. Também dá pra arrastar o arquivo pra cá. Vídeo deitado: marque <b>Horizontal</b>. Pra mudar a ordem, use as setas ◀ ▶ ou arraste.':$('hint').dataset.img;
  if(tab==='textos'){renderTx();updDock();return}
+ if(tab==='videos'){renderVid();updDock();return}
  const L=DATA[tab],g=$('grid');
  if(!L.length){g.innerHTML='<div class="empty">Nada aqui ainda. Clique em “+ Adicionar imagens”.</div>';updDock();return}
  g.innerHTML=L.map((x,i)=>{
@@ -256,10 +259,20 @@ function render(){
  updDock()}
 
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render()}};
-$('grid').addEventListener('input',e=>{const c=e.target.dataset.cap;if(c!=null){DATA[tab][+c].cap=e.target.value;updDock()}});
+$('grid').addEventListener('input',e=>{const c=e.target.dataset.cap;if(c!=null){DATA[tab][+c].cap=e.target.value;updDock()}
+ const vt=e.target.dataset.vt,vs=e.target.dataset.vs;if(vt!=null){DATA.videos[+vt].t=e.target.value;updDock()}if(vs!=null){DATA.videos[+vs].s=e.target.value;updDock()}});
+const vthumb=x=>x.d?`https://drive.google.com/thumbnail?id=${x.d}&sz=w480`:previews[x.pf]||(RAW+(x.pf||'img/'+x.i+'.jpg'));
+function renderVid(){const L=DATA.videos,g=$('grid');
+ if(!L.length){g.innerHTML='<div class="empty">Nenhum vídeo ainda. Clique em “+ Subir vídeo” ou “+ Vídeo do Drive”.</div>';return}
+ g.innerHTML=L.map((x,i)=>{const isNew=!!previews[x.pf];return `<article class="it${isNew?' new':''}" draggable="true" data-i="${i}">
+ <div class="th" style="aspect-ratio:${x.h?'16/9':'9/16'}"><img src="${esc(vthumb(x))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="tag">${x.d?'Drive':'Vídeo'}</span>${isNew?'<span class="tag n">novo</span>':''}<span class="pos">${i+1}º</span></div>
+ <div class="bd"><input class="in" data-vt="${i}" value="${esc(x.t)}" placeholder="Título" aria-label="Título"><input class="in" data-vs="${i}" value="${esc(x.s)}" placeholder="Tipo (ex.: Reels · edição)" aria-label="Tipo">
+ <div class="row"><button class="ib${x.h?'':' on'}" data-vh="${i},0">Vertical</button><button class="ib${x.h?' on':''}" data-vh="${i},1">Horizontal</button></div>
+ <div class="row"><button class="ib" data-mv="${i},-1" aria-label="Mover pra trás">◀</button><button class="ib" data-mv="${i},top" aria-label="Mover pro começo">⇤ 1º</button><button class="ib" data-mv="${i},1" aria-label="Mover pra frente">▶</button><button class="ib del" data-del="${i}" aria-label="Apagar">Apagar</button></div></div></article>`}).join('')}
 $('grid').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;if(b.dataset.rst){delete DATA.textos[b.dataset.rst];renderTx();updDock();return}const L=DATA[tab];
  if(b.dataset.fmt){L[+b.dataset.i].fmt=b.dataset.fmt;render();return}
+ if(b.dataset.vh){const[i,h]=b.dataset.vh.split(',').map(Number);if(h)L[i].h=1;else delete L[i].h;render();return}
  if(b.dataset.mv){const[i,d]=b.dataset.mv.split(',');const k=+i;const[it]=L.splice(k,1);const to=d==='top'?0:Math.max(0,Math.min(L.length,k+ +d));L.splice(to,0,it);render();return}
  if(b.dataset.del){const i=+b.dataset.del;if(!confirm('Apagar este item do site?'))return;L.splice(i,1);render();return}
  if(b.dataset.sl){const[i,j,d]=b.dataset.sl.split(',').map(Number),S=L[i].slides;
@@ -307,12 +320,33 @@ $('grid').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.clos
 
 /* ---------- upload ---------- */
 let pickFor=null;
-$('addb').onclick=()=>{pickFor=null;$('file').click()};
+$('addb').onclick=()=>{pickFor=null;$(tab==='videos'?'vfile':'file').click()};
+$('vfile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)await addVideo(f)};
+$('addd').onclick=()=>{const l=prompt('Cole o link do vídeo no Google Drive (compartilhado como “qualquer pessoa com o link”):');if(!l)return;
+ const m=l.match(/\/d\/([-\w]{20,})/)||l.match(/[?&]id=([-\w]{20,})/)||l.match(/^([-\w]{20,})$/);if(!m){toast('Não reconheci esse link do Drive.',true);return}
+ const t=prompt('Título do vídeo:','')||'Vídeo';const it={d:m[1],t,s:'Edição de vídeo'};
+ if($('where').value==='top')DATA.videos.unshift(it);else DATA.videos.push(it);render();toast('Vídeo adicionado. Agora é só clicar em Publicar.')};
+const MAXV=45;
+async function addVideo(f){
+ if(f.size>MAXV*1048576){toast(`“${f.name}” tem ${(f.size/1048576).toFixed(0)} MB. O limite aqui é ${MAXV} MB: exporte mais leve (1080p, MP4) ou use “+ Vídeo do Drive”.`,true);return}
+ busy('Preparando vídeo…');
+ try{const url=URL.createObjectURL(f);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('formato'));setTimeout(()=>no(new Error('tempo')),20000)});
+  v.currentTime=Math.min(1,(v.duration||2)/3);await new Promise(r=>{v.onseeked=r;setTimeout(r,4000)});
+  const W=v.videoWidth,H=v.videoHeight,s=Math.min(1,720/Math.max(W,H));const c=document.createElement('canvas');c.width=Math.round(W*s);c.height=Math.round(H*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const pb=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const rd=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(b)});
+  const key=`u/${stamp()}-${Math.random().toString(36).slice(2,6)}`,ext=(f.name.match(/\.(mp4|mov|webm)$/i)||[,'mp4'])[1].toLowerCase();
+  const vf=`vid/${key}.${ext}`,pf=`img/${key}-p.jpg`;
+  $('bmsg').textContent='Lendo o vídeo…';files[vf]=await rd(f);files[pf]=await rd(pb);previews[pf]=URL.createObjectURL(pb);
+  const it={vf,pf,t:f.name.replace(/\.[^.]+$/,''),s:'Edição de vídeo'};if(W>H)it.h=1;
+  if($('where').value==='top')DATA.videos.unshift(it);else DATA.videos.push(it);
+  render();toast('Vídeo adicionado. Ajuste o título e clique em Publicar.')}
+ catch(e){toast(`Não consegui abrir “${f.name}”. Use MP4 (o mais garantido) ou MOV.`,true)}finally{busy(false)}}
 $('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)await addFiles(fs,pickFor);pickFor=null};
 const bar=$('bar');
 ['dragenter','dragover'].forEach(t=>bar.addEventListener(t,e=>{if(dragI!=null)return;e.preventDefault();bar.classList.add('drag')}));
 ['dragleave','drop'].forEach(t=>bar.addEventListener(t,()=>bar.classList.remove('drag')));
-bar.addEventListener('drop',e=>{if(dragI!=null)return;e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)||isPdf(f));if(fs.length)addFiles(fs,null)});
+bar.addEventListener('drop',e=>{if(dragI!=null)return;e.preventDefault();if(tab==='videos'){[...e.dataTransfer.files].filter(f=>/^video\//.test(f.type)||/\.(mp4|mov|webm)$/i.test(f.name)).reduce((pr,f)=>pr.then(()=>addVideo(f)),Promise.resolve());return}const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)||isPdf(f));if(fs.length)addFiles(fs,null)});
 
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`}
 const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
@@ -359,11 +393,11 @@ $('pub').onclick=async()=>{
  busy('Publicando…');
  try{
   // keep only files still referenced
-  const used=new Set();for(const k of ['design','eventos'])DATA[k].forEach(x=>{used.add(x.img);(x.slides||[]).forEach(s=>used.add(s))});
+  const used=new Set();for(const k of ['design','eventos'])DATA[k].forEach(x=>{used.add(x.img);(x.slides||[]).forEach(s=>used.add(s))});DATA.videos.forEach(x=>{if(x.vf)used.add(x.vf);if(x.pf)used.add(x.pf)});
   const P=`/repos/${OWNER}/${REPO}/git`;
   const ref=await gh(`${P}/ref/heads/${BR}`),head=ref.object.sha,cm=await gh(`${P}/commits/${head}`);
-  const tree=[];let n=0;const todo=Object.entries(files).filter(([p])=>used.has(p.slice(4).replace(/(-t)?\.jpg$/,'')));
-  for(const[p,b64]of todo){n++;$('bmsg').textContent=`Enviando imagens… ${n}/${todo.length}`;const bl=await gh(`${P}/blobs`,{method:'POST',body:JSON.stringify({content:b64,encoding:'base64'})});tree.push({path:p,mode:'100644',type:'blob',sha:bl.sha})}
+  const tree=[];let n=0;const todo=Object.entries(files).filter(([p])=>used.has(p)||used.has(p.slice(4).replace(/(-t)?\.jpg$/,'')));
+  for(const[p,b64]of todo){n++;$('bmsg').textContent=`Enviando ${/^vid\//.test(p)?'vídeo (pode demorar)':'imagens'}… ${n}/${todo.length}`;const bl=await gh(`${P}/blobs`,{method:'POST',body:JSON.stringify({content:b64,encoding:'base64'})});tree.push({path:p,mode:'100644',type:'blob',sha:bl.sha})}
   $('bmsg').textContent='Salvando…';
   const js=JSON.stringify(DATA,null,1)+'\n';
   const jb=await gh(`${P}/blobs`,{method:'POST',body:JSON.stringify({content:js,encoding:'utf-8'})});tree.push({path:'data/site.json',mode:'100644',type:'blob',sha:jb.sha});

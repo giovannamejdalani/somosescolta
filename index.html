@@ -632,7 +632,7 @@ $('rg').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b
 $('logos').innerHTML='<span>Marcas, projetos e eventos que já passaram pela nossa mão</span>'+[['dmhub','DM Hub',40],['dmcast','DM Cast',38],['dmmaker','DM Maker',50],['forttcon','FORTTCON',54],['octuspay','Octuspay',34],['hs','HS Consórcios',38],['embalagem','Embalagem Barata',46],['mlexp','Mercado Livre Experience',50],['map','Marketplace Experience',40],['fvst','Fevest Inspire',28],['preciarts','Preciarts',58],['fifi','Janela de Fifi',60],['vms','Vitória Maria Sthel Advocacia',44],['caixinhas','Caixinhas do Alexandre',42],['talisma','Talismã Investimentos',36],['unita','Grupo Unità Investimentos',50]].map(([f,n,h])=>`<img src="img/logos/${f}.png" alt="${n}" style="--h:${h}px" loading="lazy">`).join('');
 
 /* ---------- vídeos ---------- */
-const VD=[
+let VD=[
  {v:'equipe',i:'poster-equipe',t:'Bastidores com a equipe',s:'Edição de vídeo'},
  {v:'novidade',i:'poster-novidade',t:'Novidade',s:'Edição de vídeo'},
  {v:'ia-detalhes',i:'poster-ia-detalhes',t:'Detalhes',s:'Vídeo com IA'},
@@ -649,10 +649,11 @@ const VD=[
 ];
 const PLAY='<span class="pl"><svg viewBox="0 0 14 14"><path d="M2 1l11 6-11 6z"/></svg></span>';
 const strip=$('strip');
-strip.innerHTML=VD.map((v,i)=>v.v
- ?`<button class="reel" data-v="${i}" aria-label="Assistir: ${esc(v.t)}"><img src="img/${v.i}.jpg" alt="" loading="lazy">${PLAY}<span class="rc"><b>${esc(v.t)}</b>${esc(v.s)}</span></button>`
- :`<button class="reel drv" data-v="${i}" aria-label="Assistir: ${esc(v.t)}"><img src="https://drive.google.com/thumbnail?id=${v.d}&sz=w640" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${PLAY}<span class="rc"><b>${esc(v.t)}</b>${esc(v.s)}</span></button>`).join('');
-strip.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;openLb(VD.map(x=>x.v?{v:'vid/'+x.v+'.mp4',p:'img/'+x.i+'.jpg',c:x.t+' · '+x.s}:{f:'https://drive.google.com/file/d/'+x.d+'/preview',h:x.h,c:x.t+' · '+x.s}),+b.dataset.v)});
+function drawStrip(){strip.innerHTML=VD.map((v,i)=>(v.v||v.vf)
+ ?`<button class="reel" data-v="${i}" aria-label="Assistir: ${esc(v.t)}"><img src="${esc(v.pf||'img/'+v.i+'.jpg')}" alt="" loading="lazy">${PLAY}<span class="rc"><b>${esc(v.t)}</b>${esc(v.s)}</span></button>`
+ :`<button class="reel drv" data-v="${i}" aria-label="Assistir: ${esc(v.t)}"><img src="https://drive.google.com/thumbnail?id=${v.d}&sz=w640" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${PLAY}<span class="rc"><b>${esc(v.t)}</b>${esc(v.s)}</span></button>`).join('');}
+drawStrip();
+strip.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;openLb(VD.map(x=>(x.v||x.vf)?{v:x.vf||'vid/'+x.v+'.mp4',p:x.pf||'img/'+x.i+'.jpg',c:x.t+' · '+x.s}:{f:'https://drive.google.com/file/d/'+x.d+'/preview',h:x.h,c:x.t+' · '+x.s}),+b.dataset.v)});
 const stepBy=d=>strip.scrollBy({left:d*strip.clientWidth*.8,behavior:RM?'auto':'smooth'});
 $('sp').onclick=()=>stepBy(-1);$('sn').onclick=()=>stepBy(1);
 strip.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();stepBy(1)}if(e.key==='ArrowLeft'){e.preventDefault();stepBy(-1)}});
@@ -683,7 +684,7 @@ $('gal').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b
 gal();
 
 function fromData(d){return{'Design':{ar:'4/5',mix:1,l:(d.design||[]).map(x=>[x.img,x.cap||'',x.fmt==='story'?'9/16':x.fmt==='a4'?'210/297':0,x.slides&&x.slides.length>1?x.slides:undefined])},'Eventos':{ar:'4/5',ev:1,l:(d.eventos||[]).map(x=>[x.img,x.cap||''])}}}
-fetch('data/site.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;if(Array.isArray(d.design)){Object.assign(GL,fromData(d));gal()}if(d.textos)Object.entries(d.textos).forEach(([k,v])=>{const el=document.querySelector(`[data-e="${k}"]`);if(el&&typeof v==='string')el.innerHTML=v})}).catch(()=>{});
+fetch('data/site.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;if(Array.isArray(d.design)){Object.assign(GL,fromData(d));gal()}if(Array.isArray(d.videos)){VD=d.videos;drawStrip()}if(d.textos)Object.entries(d.textos).forEach(([k,v])=>{const el=document.querySelector(`[data-e="${k}"]`);if(el&&typeof v==='string')el.innerHTML=v})}).catch(()=>{});
 
 /* ---------- depoimentos ---------- */
 const DP=[
