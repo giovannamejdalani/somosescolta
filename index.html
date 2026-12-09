@@ -674,7 +674,7 @@ let gcur='Design';
 $('tabs').innerHTML=Object.keys(GL).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===gcur}">${k}</button>`).join('');
 function gal(){const g=GL[gcur];$('evn').hidden=!g.ev;
  $('gal').style.setProperty('--ar',g.ar);
- const it=(x,i)=>{const[f,c,r,st]=x;return `<button type="button" data-g="${i}"${r?` style="aspect-ratio:${r}"`:''} aria-label="Ampliar: ${esc(c)}"><img src="img/${f}${g.ev?'-t':''}.jpg" alt="${esc(c)}" loading="lazy" draggable="false">${st?`<span class="cb">${r==='9/16'?'Sequência':'Carrossel'} · ${st.length}</span>`:''}</button>`};
+ const it=(x,i)=>{const[f,c,r,st]=x;return `<button type="button" data-g="${i}"${r?` style="aspect-ratio:${r}"`:''} aria-label="Ampliar: ${esc(c)}"><img src="img/${f}${g.ev?'-t':''}.jpg" alt="${esc(c)}" loading="lazy" draggable="false">${st?`<span class="cb">${r==='9/16'?'Sequência':r==='210/297'?'Catálogo':'Carrossel'} · ${st.length}</span>`:''}</button>`};
  const a=[],b=[];g.l.forEach((x,i)=>(i%2?b:a).push(it(x,i)));
  $('gal').innerHTML=`<div class="gr">${a.join('')}</div><div class="gr">${b.join('')}</div>`;$('gal').scrollLeft=0;
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===gcur))}
@@ -682,7 +682,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('gal').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const it=GL[gcur].l[+b.dataset.g];if(it[3]){openLb(it[3].map((f,k)=>({i:'img/'+f+'.jpg',c:it[1]+' · '+(k+1)+'/'+it[3].length})),0);return}openLb(GL[gcur].l.map(([f,c])=>({i:'img/'+f+(GL[gcur].ev?'-t':'')+'.jpg',c})),+b.dataset.g)});
 gal();
 
-function fromData(d){return{'Design':{ar:'4/5',mix:1,l:(d.design||[]).map(x=>[x.img,x.cap||'',x.fmt==='story'?'9/16':0,x.slides&&x.slides.length>1?x.slides:undefined])},'Eventos':{ar:'4/5',ev:1,l:(d.eventos||[]).map(x=>[x.img,x.cap||''])}}}
+function fromData(d){return{'Design':{ar:'4/5',mix:1,l:(d.design||[]).map(x=>[x.img,x.cap||'',x.fmt==='story'?'9/16':x.fmt==='a4'?'210/297':0,x.slides&&x.slides.length>1?x.slides:undefined])},'Eventos':{ar:'4/5',ev:1,l:(d.eventos||[]).map(x=>[x.img,x.cap||''])}}}
 fetch('data/site.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;if(Array.isArray(d.design)){Object.assign(GL,fromData(d));gal()}if(d.textos)Object.entries(d.textos).forEach(([k,v])=>{const el=document.querySelector(`[data-e="${k}"]`);if(el&&typeof v==='string')el.innerHTML=v})}).catch(()=>{});
 
 /* ---------- depoimentos ---------- */

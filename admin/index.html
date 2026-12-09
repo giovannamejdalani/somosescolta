@@ -157,7 +157,7 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:
 <div class="busy" id="busy" hidden><div><span class="spin"></span><span id="bmsg">Publicando…</span></div></div>
 
 <script>
-const VER='7';
+const VER='8';
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!(typeof dirty==='function'&&dirty()))location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
 const OWNER='giovannamejdalani',REPO='somosescolta',BR='main',API='https://api.github.com',RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/`;
 const $=id=>document.getElementById(id);
@@ -244,12 +244,12 @@ function render(){
  if(!L.length){g.innerHTML='<div class="empty">Nada aqui ainda. Clique em “+ Adicionar imagens”.</div>';updDock();return}
  g.innerHTML=L.map((x,i)=>{
   const isCar=x.slides&&x.slides.length>1,isNew=!!previews[x.img];
-  const ar=tab==='design'&&x.fmt==='story'?'9/16':'4/5';
-  const tg=tab==='eventos'?'Evento':isCar?`${x.fmt==='story'?'Sequência':'Carrossel'} · ${x.slides.length}`:x.fmt==='story'?'Story':'Post';
+  const ar=tab==='design'&&x.fmt==='story'?'9/16':tab==='design'&&x.fmt==='a4'?'210/297':'4/5';
+  const tg=tab==='eventos'?'Evento':isCar?`${x.fmt==='story'?'Sequência':x.fmt==='a4'?'Catálogo':'Carrossel'} · ${x.slides.length}`:x.fmt==='story'?'Story':x.fmt==='a4'?'A4':'Post';
   let h=`<article class="it${isNew?' new':''}" draggable="true" data-i="${i}">
   <div class="th" style="aspect-ratio:${ar}"><img src="${esc(src(x.img,tab==='eventos'))}" alt="" loading="lazy"><span class="tag">${tg}</span>${isNew?'<span class="tag n">novo</span>':''}<span class="pos">${i+1}º</span>${tab==='design'?'<span class="mg">+ Soltar pra juntar</span>':''}</div>
   <div class="bd"><input class="in" data-cap="${i}" value="${esc(x.cap)}" placeholder="Legenda (aparece ao ampliar)" aria-label="Legenda">`;
-  if(tab==='design')h+=`<div class="row"><button class="ib${x.fmt!=='story'?' on':''}" data-fmt="post" data-i="${i}">Post</button><button class="ib${x.fmt==='story'?' on':''}" data-fmt="story" data-i="${i}">Story</button></div>`;
+  if(tab==='design')h+=`<div class="row"><button class="ib${!x.fmt||x.fmt==='post'?' on':''}" data-fmt="post" data-i="${i}">Post</button><button class="ib${x.fmt==='story'?' on':''}" data-fmt="story" data-i="${i}">Story</button><button class="ib${x.fmt==='a4'?' on':''}" data-fmt="a4" data-i="${i}">A4</button></div>`;
   if(isCar)h+=`<div class="slides">${x.slides.map((s,j)=>`<div class="sl"><img src="${esc(src(s))}" alt="" loading="lazy"><span class="sn">${j+1}</span><div class="sx"><button data-sl="${i},${j},-1" aria-label="Mover slide pra trás">◀</button><button data-sl="${i},${j},0" aria-label="Remover slide">✕</button><button data-sl="${i},${j},1" aria-label="Mover slide pra frente">▶</button></div></div>`).join('')}<button class="addsl" data-adds="${i}" aria-label="Adicionar slide">+</button></div><button class="ib" data-split="${i}">Separar em itens</button>`;
   h+=`<div class="row"><button class="ib" data-mv="${i},-1" aria-label="Mover pra trás">◀</button><button class="ib" data-mv="${i},top" aria-label="Mover pro começo">⇤ 1º</button><button class="ib" data-mv="${i},1" aria-label="Mover pra frente">▶</button><button class="ib del" data-del="${i}" aria-label="Apagar">Apagar</button></div>${tab==='design'&&i<L.length-1?`<button class="ib" data-join="${i}">Juntar com o próximo ▶</button>`:''}</div></article>`;
   return h}).join('');

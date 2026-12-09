@@ -13,6 +13,18 @@
    ]
   },
   {
+   "img": "cat-rg-1",
+   "cap": "Catálogo de tecidos, R&G Têxtil",
+   "fmt": "a4",
+   "slides": [
+    "cat-rg-1",
+    "cat-rg-2",
+    "cat-rg-3",
+    "cat-rg-4",
+    "cat-rg-5"
+   ]
+  },
+  {
    "img": "arte-gato",
    "cap": "Post, perfil pessoal x empresa",
    "fmt": "post"
