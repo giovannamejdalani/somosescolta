@@ -310,9 +310,9 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .reel .rc b{display:block;font-size:15px}
 .reel .pl{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:var(--g);display:grid;place-items:center;color:#000}
 .reel .pl svg{width:14px;height:14px;fill:#000}
-.reel.drv{background:var(--b);display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
-.reel.drv .rc{position:static;background:none;padding:0}
-.reel.drv .rc span{opacity:.8}
+.reel.drv{background:var(--b)}
+.lb iframe{border:0;border-radius:14px;background:#111;height:80vh;aspect-ratio:9/16;max-width:92vw;display:block}
+.lb iframe.h{height:auto;width:min(92vw,1100px);aspect-ratio:16/9}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tabs button{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--k);background:#fff;font-weight:700;font-size:15px}
 .tabs button[aria-pressed=true]{background:var(--k);color:#fff}
@@ -644,15 +644,15 @@ const VD=[
  {d:'1vpgbbGerHGGmRmGULcerBE-j8MzqrmIW',t:'Carrinho abandonado',s:'Vídeo comercial'},
  {d:'10miQTAjOB-xwvFPOgoX3g-kxAAaP1olp',t:'Apresentando a fábrica',s:'Vídeo institucional'},
  {d:'1y-5B-juxDM5RAno14r3oAm5MY0UWS1xD',t:'Chamada Fevest',s:'Campanha'},
- {d:'1fagrXBFZYHW8tmuBFCNQ2mzzlnedylrR',t:'Trailer do podcast',s:'Podcast DM Hub'},
- {d:'16Sefjeb66AOfTpoEYjwHol6CCQ1Lv27g',t:'Criativo com IA',s:'Vídeo com IA'}
+ {d:'1fagrXBFZYHW8tmuBFCNQ2mzzlnedylrR',t:'Trailer do podcast',s:'Podcast DM Hub',h:1},
+ {d:'16Sefjeb66AOfTpoEYjwHol6CCQ1Lv27g',t:'Criativo com IA',s:'Vídeo com IA',h:1}
 ];
 const PLAY='<span class="pl"><svg viewBox="0 0 14 14"><path d="M2 1l11 6-11 6z"/></svg></span>';
 const strip=$('strip');
 strip.innerHTML=VD.map((v,i)=>v.v
  ?`<button class="reel" data-v="${i}" aria-label="Assistir: ${esc(v.t)}"><img src="img/${v.i}.jpg" alt="" loading="lazy">${PLAY}<span class="rc"><b>${esc(v.t)}</b>${esc(v.s)}</span></button>`
- :`<a class="reel drv" href="https://drive.google.com/file/d/${v.d}/view" target="_blank" rel="noopener">${PLAY}<span class="rc"><b>${esc(v.t)}</b><span>${esc(v.s)} · assistir no Drive ↗</span></span></a>`).join('');
-strip.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const list=VD.filter(v=>v.v);const v=VD[+b.dataset.v];openLb(list.map(x=>({v:'vid/'+x.v+'.mp4',p:'img/'+x.i+'.jpg',c:x.t+' · '+x.s})),list.indexOf(v))});
+ :`<button class="reel drv" data-v="${i}" aria-label="Assistir: ${esc(v.t)}"><img src="https://drive.google.com/thumbnail?id=${v.d}&sz=w640" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${PLAY}<span class="rc"><b>${esc(v.t)}</b>${esc(v.s)}</span></button>`).join('');
+strip.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;openLb(VD.map(x=>x.v?{v:'vid/'+x.v+'.mp4',p:'img/'+x.i+'.jpg',c:x.t+' · '+x.s}:{f:'https://drive.google.com/file/d/'+x.d+'/preview',h:x.h,c:x.t+' · '+x.s}),+b.dataset.v)});
 const stepBy=d=>strip.scrollBy({left:d*strip.clientWidth*.8,behavior:RM?'auto':'smooth'});
 $('sp').onclick=()=>stepBy(-1);$('sn').onclick=()=>stepBy(1);
 strip.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();stepBy(1)}if(e.key==='ArrowLeft'){e.preventDefault();stepBy(-1)}});
@@ -721,7 +721,7 @@ document.querySelectorAll('.rt .n').forEach(n=>cio.observe(n));
 
 /* ---------- lightbox ---------- */
 const lb=$('lb');let L=[],li=0;
-function showLb(){const x=L[li];$('lbm').innerHTML=x.v?`<video src="${esc(x.v)}" poster="${esc(x.p||'')}" controls autoplay playsinline></video>`:`<img src="${esc(x.i)}" alt="${esc(x.c||'')}">`;$('lbc').textContent=x.c||'';$('lbp').hidden=$('lbn').hidden=L.length<2}
+function showLb(){const x=L[li];$('lbm').innerHTML=x.f?`<iframe class="${x.h?'h':''}" src="${esc(x.f)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(x.c||'Vídeo')}"></iframe>`:x.v?`<video src="${esc(x.v)}" poster="${esc(x.p||'')}" controls autoplay playsinline></video>`:`<img src="${esc(x.i)}" alt="${esc(x.c||'')}">`;$('lbc').textContent=x.c||'';$('lbp').hidden=$('lbn').hidden=L.length<2}
 function openLb(list,i){L=list;li=i;showLb();lb.showModal?lb.showModal():lb.setAttribute('open','')}
 function closeLb(){$('lbm').innerHTML='';lb.close()}
 $('lbx').onclick=closeLb;lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});lb.addEventListener('close',()=>{$('lbm').innerHTML=''});
