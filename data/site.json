@@ -301,15 +301,14 @@
  ],
  "videos": [
   {
+   "d": "1wMDBzolCwZjksJ_JdCAiB4xUhA7KRVSK",
+   "t": "Conteúdo com Viih Tube",
+   "s": "Influencer · edição"
+  },
+  {
    "v": "equipe",
    "i": "poster-equipe",
    "t": "Bastidores com a equipe",
-   "s": "Edição de vídeo"
-  },
-  {
-   "v": "novidade",
-   "i": "poster-novidade",
-   "t": "Novidade",
    "s": "Edição de vídeo"
   },
   {
@@ -319,10 +318,9 @@
    "s": "Vídeo com IA"
   },
   {
-   "v": "ia-pet",
-   "i": "poster-ia-pet",
-   "t": "Pet",
-   "s": "Vídeo com IA"
+   "d": "1sk7SBPVGmGkJtMRuutx7ymgJGW38LWdV",
+   "t": "UGC tradicional",
+   "s": "UGC · edição"
   },
   {
    "v": "ia-ambiente-escuro",
@@ -331,30 +329,20 @@
    "s": "Vídeo com IA"
   },
   {
-   "v": "story-seq5",
-   "i": "poster-story-seq5",
-   "t": "Opções de acabamento",
-   "s": "Story animado"
-  },
-  {
-   "d": "1wMDBzolCwZjksJ_JdCAiB4xUhA7KRVSK",
-   "t": "Conteúdo com Viih Tube",
-   "s": "Influencer · edição"
-  },
-  {
-   "d": "1sk7SBPVGmGkJtMRuutx7ymgJGW38LWdV",
-   "t": "UGC tradicional",
-   "s": "UGC · edição"
-  },
-  {
-   "d": "1vpgbbGerHGGmRmGULcerBE-j8MzqrmIW",
-   "t": "Carrinho abandonado",
-   "s": "Vídeo comercial"
+   "v": "novidade",
+   "i": "poster-novidade",
+   "t": "Novidade",
+   "s": "Edição de vídeo"
   },
   {
    "d": "10miQTAjOB-xwvFPOgoX3g-kxAAaP1olp",
    "t": "Apresentando a fábrica",
    "s": "Vídeo institucional"
+  },
+  {
+   "d": "1vpgbbGerHGGmRmGULcerBE-j8MzqrmIW",
+   "t": "Carrinho abandonado",
+   "s": "Vídeo comercial"
   },
   {
    "d": "1y-5B-juxDM5RAno14r3oAm5MY0UWS1xD",
@@ -373,5 +361,6 @@
    "s": "Vídeo com IA",
    "h": 1
   }
- ]
+ ],
+ "textos": {}
 }
