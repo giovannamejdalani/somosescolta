@@ -86,7 +86,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 </style>
 <nav class="nav" id="nav" aria-label="Principal">
  <a class="logo" href="#topo" aria-label="escolta, início"><svg viewBox="-168 -52 290 104" aria-hidden="true"><use href="#emb"/></svg><span>escolta<b>*</b></span></a>
- <ul><li><a href="#planos">Planos</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#trabalhos">Trabalhos</a></li><li><a href="#como">Como funciona</a></li></ul>
+ <ul><li><a href="#planos">Planos</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#trabalhos">Trabalhos</a></li></ul>
  <a class="btn" href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Vim%20pelo%20site%20e%20quero%20conversar." target="_blank" rel="noopener">Fale com a gente</a>
 </nav>
 
@@ -151,7 +151,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .game{position:relative;margin:clamp(34px,5vw,64px) 0 0}
 .game canvas{display:block;width:100%;height:clamp(190px,22vw,250px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .game canvas:focus-visible{outline:3px solid var(--b);outline-offset:6px;border-radius:8px}
-.game .gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin:10px 0 0;font-size:14.5px;color:#666}
+.game .gh{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin:10px 0 0;font-size:14.5px;color:#666}
 .game .gh b{color:var(--k)}
 .game .gh kbd{font:inherit;font-weight:700;color:var(--k);border:1.5px solid #bbb;border-bottom-width:3px;border-radius:6px;padding:0 6px;background:#fff}
 .exp{margin-top:clamp(40px,5vw,70px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);border-top:1.5px solid #d6d6d2;padding-top:clamp(28px,3vw,40px)}
@@ -163,8 +163,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 </style>
 <section class="mani" id="hub">
  <div class="wrap">
-  <h2 class="hub" data-e="hub-1">Somos um hub de marketing<span class="d">.</span></h2>
-  <p class="hand" data-e="hub-2">(mas calma, <span>a gente explica)</span></p>
+  <h2 class="hub" data-e="hub-1">Nós escoltamos a sua marca<span class="d">.</span></h2>
   <div class="game">
    <canvas id="run" tabindex="0" aria-label="Joguinho: o e e o c escoltam o s pulando os B.O.s. Toque ou aperte espaço para pular."></canvas>
    <p class="gh" data-e="hub-3"><span>O <b>e</b> e o <b>c</b> escoltam o <b>s</b>, a sua marca, pulando todo B.O. do caminho.</span><span>Pra pular: toque no jogo ou aperte <kbd>espaço</kbd></span></p>
@@ -388,7 +387,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .steps button.on{background:var(--b);color:#fff}.steps button.on span{color:#dcdcff}.steps button.on em{color:var(--g)}
 @media(max-width:900px){.steps{grid-template-columns:1fr}}
 </style>
-<section class="how" id="como">
+<section class="how" id="como" hidden style="display:none">
  <div class="wrap">
   <h2 class="h2" data-e="como-1">Escoltando a sua marca.</h2>
   <p class="lead" data-e="como-2">Tudo começa numa conversa. O resto, a gente organiza. Clique em cada etapa.</p>
@@ -761,8 +760,9 @@ addEventListener('resize',frame);frame();
 <style>
 /* mobile: mesma estrutura do desktop, em escala menor */
 @media(max-width:760px){
- .exp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
- .exp p,.exp .rest p{font-size:13.5px;line-height:1.5}
+ .exp{grid-template-columns:1fr;gap:0}
+ .mani .vs,.exp .rest p{font-size:16px;line-height:1.6;text-align:left;margin:0 0 16px;max-width:none}
+ .mani .vs mark{display:inline;margin:0;padding:1px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
  .pg{display:flex;grid-template-columns:none;max-width:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:calc(-1*var(--gut));padding:6px var(--gut) 34px;scrollbar-width:none;align-items:stretch}
  .pg::-webkit-scrollbar{display:none}
  .pg>.pk{flex:0 0 80%;scroll-snap-align:center}
