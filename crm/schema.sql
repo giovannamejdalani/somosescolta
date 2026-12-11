@@ -235,3 +235,6 @@ drop policy if exists r_del on public.reunioes; create policy r_del on public.re
 
 grant select, insert, update, delete on public.gastos to authenticated;
 grant select, insert, update, delete on public.reunioes to authenticated;
+
+-- ANIVERSÁRIO DOS CLIENTES
+alter table public.clientes add column if not exists aniversario date;

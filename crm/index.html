@@ -188,7 +188,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='7';
+const VER='8';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -205,6 +205,13 @@ const ETAPAS=[['novo','Novo'],['contato','Em contato'],['reuniao','Reunião'],['
 const TIPOS=['tarefa','post','carrossel','story','reels','vídeo','arte','anúncio','reunião','evento','entrega'];
 const iso=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
 const hoje=()=>iso(new Date());
+const aniv=()=>{const t=new Date();t.setHours(0,0,0,0);return ST.clientes.filter(c=>c.aniversario&&c.status!=='encerrado').map(c=>{const[,mm,dd]=c.aniversario.split('-').map(Number);let n=new Date(t.getFullYear(),mm-1,dd);if(n<t)n=new Date(t.getFullYear()+1,mm-1,dd);return{c,d:Math.round((n-t)/864e5),dm:String(dd).padStart(2,'0')+'/'+String(mm).padStart(2,'0')}}).sort((a,b)=>a.d-b.d)};
+const wa=t=>{const n=String(t||'').replace(/\D/g,'');return n?'https://wa.me/'+(n.length<=11?'55':'')+n:''};
+function avisaAniv(){const xs=aniv().filter(x=>x.d===0||x.d<=7);if(!xs.length)return;const h=hoje();
+ const hj=xs.filter(x=>x.d===0),sem=xs.filter(x=>x.d>0);
+ toast(hj.length?`🎂 Hoje é aniversário de ${hj.map(x=>x.c.contato||x.c.nome).join(', ')}!`:`🎂 ${sem.length} aniversário${sem.length>1?'s':''} de cliente nos próximos 7 dias.`);
+ if('Notification' in window&&Notification.permission==='granted')xs.filter(x=>x.d===0||x.d===7||x.d<=7).forEach(x=>{const k=`aniv:${x.c.id}:${h}`;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
+  new Notification(x.d===0?`🎂 Hoje é aniversário de ${x.c.contato||x.c.nome}`:`🎂 Aniversário em ${x.d} dia${x.d>1?'s':''}`,{body:x.d===0?`${x.c.nome}: manda os parabéns!`:`${x.c.contato?x.c.contato+' · ':''}${x.c.nome} faz aniversário dia ${x.dm}.`})})}
 const fdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${d}/${m}${y!==String(new Date().getFullYear())?'/'+y.slice(2):''}`};
 const money=v=>v==null||v===''?'':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const P=id=>ST.perfis.find(p=>p.id===id);
@@ -247,7 +254,7 @@ async function boot(){
   if(!session){authView();return}
   const{data:me}=await SB.from('perfis').select('*').eq('id',session.user.id).maybeSingle();
   if(!me||me.papel==='pendente'){root.innerHTML=`<div class="auth"><div class="card"><div class="logo">escolta<b>*</b></div><h1>Quase lá!</h1><p class="muted">Sua conta (${esc(session.user.email)}) foi criada, mas ainda não foi liberada. Peça pra Gio te adicionar em <b>Equipe</b> com esse mesmo e-mail.</p><button class="btn o" id="sair">Sair</button></div></div>`;$('#sair').onclick=()=>SB.auth.signOut();return}
-  ST.me=me;await loadBase();shell();go(location.hash.slice(1)||'inicio');listenChat();
+  ST.me=me;await loadBase();shell();go(location.hash.slice(1)||'inicio');listenChat();setTimeout(avisaAniv,1200);setInterval(()=>{if(new Date().getHours()===9&&new Date().getMinutes()<5)avisaAniv()},3e5);
  }finally{booting=false}}
 async function loadBase(){
  const[p,a,c]=await Promise.all([q(SB.from('perfis').select('*').order('nome')),q(SB.from('areas').select('*').order('ordem')),q(SB.from('clientes').select('*').order('nome'))]);
@@ -354,13 +361,15 @@ async function inicio(m){
  const hr=new Date().getHours();
  m.innerHTML=head(`${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}, ${esc(nome(ST.me).split(' ')[0])}`,`<button class="btn" id="nt">+ Nova tarefa</button>`)+
  `<div class="cards"><div class="card stat b"><div class="n">${tod.length}</div><div class="t">${isDona()?'tarefas do time pra hoje':'suas tarefas pra hoje'}</div></div><div class="card stat"><div class="n" style="color:${late.length?'var(--r)':'inherit'}">${late.length}</div><div class="t">atrasadas</div></div><div class="card stat"><div class="n">${rev.length}</div><div class="t">em revisão</div></div>${leadsH}</div>
+ ${(()=>{const xs=aniv().filter(x=>x.d<=7);const perm='Notification' in window&&Notification.permission==='default';return xs.length||perm?`<div class="sec">🎂 Aniversários de clientes</div><div class="list">${xs.map(x=>`<div class="card" style="display:flex;align-items:center;gap:12px;${x.d===0?'border:2px solid var(--b)':''}"><div style="font-size:26px">🎂</div><div style="flex:1"><b>${x.d===0?'Hoje!':x.d===1?'Amanhã':`Em ${x.d} dias`} · ${esc(x.c.contato||x.c.nome)}</b><div class="muted" style="font-size:13px">${esc(x.c.nome)} · ${x.dm}</div></div>${wa(x.c.telefone)?`<a class="btn ${x.d===0?'g':'o'}" target="_blank" rel="noopener" href="${wa(x.c.telefone)}">Parabéns no WhatsApp</a>`:''}</div>`).join('')}${perm?'<button class="btn o" id="notif" style="justify-self:start">🔔 Ativar avisos no computador</button>':''}</div>`:''})()}
  ${rh.length?`<div class="sec">Reuniões de hoje</div><div class="list">${rh.map(x=>`<div class="card" style="cursor:pointer" data-go="reunioes"><b>${x.hora?x.hora.slice(0,5)+' · ':''}${esc(x.titulo)}</b><div class="muted" style="font-size:13px">${esc([C(x.cliente_id)?.nome,x.com,x.local].filter(Boolean).join(' · '))}</div></div>`).join('')}</div>`:''}
  <div class="sec">Atrasadas e pra hoje</div><div class="list" id="lt">${[...late,...tod].map(tkCard).join('')||'<div class="empty">Nada atrasado nem pra hoje. 🎉</div>'}</div>
  <div class="sec">Próximas ${isDona()?'do time':'suas'}</div><div class="list" id="nx">${base.filter(t=>!t.data||t.data>h).slice(0,12).map(tkCard).join('')||'<div class="empty">Sem próximas tarefas.</div>'}</div>
  <div class="sec">Te marcaram no chat</div><div class="list">${ms.map(x=>`<div class="card" style="cursor:pointer" data-go="chat:${esc(x.canal)}"><div class="row">${av(P(x.autor),1)}<b>${esc(nome(P(x.autor)))}</b><span class="muted" style="font-size:12px">${new Date(x.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></div><div style="margin-top:4px">${esc(x.texto).slice(0,220)}</div></div>`).join('')||'<div class="empty">Nenhuma menção recente.</div>'}</div>`;
  const all=()=>ts;bindTasks(m,all,()=>render('inicio'));
  $('#nt').onclick=()=>taskModal(null,()=>render('inicio'));
- m.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>go(c.dataset.go));}
+ m.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>go(c.dataset.go));
+ m.querySelector('#notif')?.addEventListener('click',async()=>{await Notification.requestPermission();render('inicio');if(Notification.permission==='granted'){toast('Pronto! O computador vai avisar dos aniversários.');avisaAniv()}});}
 
 /* ================= MINHA ÁREA ================= */
 async function minha(m){
@@ -453,13 +462,14 @@ function reuniaoModal(x,rl){const novo=!x;x=x||{titulo:'',data:hoje(),hora:'',du
 async function clientesView(m){
  const cs=ST.clientes;
  m.innerHTML=head('Clientes',isDona()?'<button class="btn" id="nc">+ Novo cliente</button>':'')+
-  (cs.length?`<div class="tw"><table class="tbl"><thead><tr><th>Cliente</th><th>Áreas</th><th>Contato</th><th>Status</th></tr></thead><tbody>${cs.map(c=>`<tr class="${isDona()?'cl':''}" data-c="${c.id}"><td><b>${esc(c.nome)}</b>${c.instagram?`<div class="muted" style="font-size:13px">${esc(c.instagram)}</div>`:''}</td><td><div class="row" style="gap:4px">${c.areas.map(x=>A(x)?`<span class="chip"><span class="d" style="background:${esc(A(x).cor)}"></span>${esc(A(x).nome)}</span>`:'').join('')}</div></td><td>${esc(c.contato)}${c.telefone?`<div class="muted" style="font-size:13px">${esc(c.telefone)}</div>`:''}</td><td><span class="chip">${esc(c.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum cliente ainda.</div>');
+  (cs.length?`<div class="tw"><table class="tbl"><thead><tr><th>Cliente</th><th>Áreas</th><th>Contato</th><th>Status</th></tr></thead><tbody>${cs.map(c=>`<tr class="${isDona()?'cl':''}" data-c="${c.id}"><td><b>${esc(c.nome)}</b>${c.aniversario?` <span class="chip" title="Aniversário">🎂 ${c.aniversario.slice(8,10)}/${c.aniversario.slice(5,7)}</span>`:''}${c.instagram?`<div class="muted" style="font-size:13px">${esc(c.instagram)}</div>`:''}</td><td><div class="row" style="gap:4px">${c.areas.map(x=>A(x)?`<span class="chip"><span class="d" style="background:${esc(A(x).cor)}"></span>${esc(A(x).nome)}</span>`:'').join('')}</div></td><td>${esc(c.contato)}${c.telefone?`<div class="muted" style="font-size:13px">${esc(c.telefone)}</div>`:''}</td><td><span class="chip">${esc(c.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum cliente ainda.</div>');
  if(!isDona())return;
  $('#nc').onclick=()=>clienteModal();
  m.querySelectorAll('[data-c]').forEach(r=>r.onclick=()=>clienteModal(C(r.dataset.c)));}
 function clienteModal(c){const novo=!c;c=c||{nome:'',contato:'',telefone:'',email:'',instagram:'',areas:['social'],status:'ativo',notas:''};
- modal(novo?'Novo cliente':c.nome,fl('Nome da marca',inp('nome',c.nome,'text','required'))+`<div class="g2">${fl('Pessoa de contato',inp('contato',c.contato))}${fl('Telefone / WhatsApp',inp('telefone',c.telefone,'tel'))}${fl('E-mail',inp('email',c.email,'email'))}${fl('Instagram',inp('instagram',c.instagram,'text','placeholder="@marca"'))}</div>`+fl('Áreas que a escolta* cuida',chks('areas',ST.areas.map(a=>[a.id,a.nome]),c.areas))+fl('Status',sel('status',[['ativo','Ativo'],['pausado','Pausado'],['encerrado','Encerrado']],c.status))+fl('Anotações',txa('notas',c.notas)),
- {onSave:async f=>{const row={nome:f.nome.trim(),contato:f.contato,telefone:f.telefone,email:f.email,instagram:f.instagram,areas:f.areas,status:f.status,notas:f.notas};
+ modal(novo?'Novo cliente':c.nome,fl('Nome da marca',inp('nome',c.nome,'text','required'))+`<div class="g2">${fl('Pessoa de contato',inp('contato',c.contato))}${fl('Telefone / WhatsApp',inp('telefone',c.telefone,'tel'))}${fl('E-mail',inp('email',c.email,'email'))}${fl('Instagram',inp('instagram',c.instagram,'text','placeholder="@marca"'))}${fl('Aniversário do cliente',inp('aniversario',c.aniversario||'','date'))}</div>`+fl('Áreas que a escolta* cuida',chks('areas',ST.areas.map(a=>[a.id,a.nome]),c.areas))+fl('Status',sel('status',[['ativo','Ativo'],['pausado','Pausado'],['encerrado','Encerrado']],c.status))+fl('Anotações',txa('notas',c.notas)),
+ {onSave:async f=>{const row={nome:f.nome.trim(),contato:f.contato,telefone:f.telefone,email:f.email,instagram:f.instagram,aniversario:nul(f.aniversario),areas:f.areas,status:f.status,notas:f.notas};
+   if(!row.aniversario&&!(c&&c.aniversario))delete row.aniversario;
    if(novo)await q(SB.from('clientes').insert(row));else await q(SB.from('clientes').update(row).eq('id',c.id));await loadBase();toast('Salvo');render('clientes')},
   onDel:novo?null:async()=>{await q(SB.from('clientes').delete().eq('id',c.id));await loadBase();render('clientes')}});}
 
