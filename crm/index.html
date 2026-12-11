@@ -101,6 +101,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 .ag th,.ag td{border-bottom:1px solid var(--l);border-right:1px solid var(--l);vertical-align:top;padding:8px}
 .ag th{font-size:12px;font-weight:800;text-align:left;background:#fafaf7;position:sticky;top:0}
 .ag th.today{background:var(--g)}
+.ag td .it{cursor:grab;touch-action:pan-y;user-select:none}.ag .it.lift{opacity:.35}.it.ghost{font-size:12px;font-weight:700;padding:5px 7px;border-radius:8px;background:#eef0ff;border-left:3px solid var(--b);line-height:1.25;position:fixed;z-index:99;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.22);transform:rotate(-2deg);cursor:grabbing;opacity:.95}.ag td.drop{background:#e8ffe8;outline:2px dashed var(--b);outline-offset:-3px}body.dragging,body.dragging *{cursor:grabbing!important}
 .ag td.cl{font-weight:800;width:150px;background:#fafaf7;position:sticky;left:0}
 .ag td{min-width:120px;height:86px}
 .ag .it{font-size:12px;font-weight:700;padding:5px 7px;border-radius:8px;background:#eef0ff;margin-bottom:5px;cursor:pointer;border-left:3px solid var(--b);line-height:1.25}
@@ -188,7 +189,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='8';
+const VER='9';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -419,13 +420,30 @@ async function agendaView(m){
  const h=hoje(),dn=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
  const rows=[...cls.map(c=>[c.id,c.nome]),...(ts.some(t=>!t.cliente_id)?[['','Sem cliente']]:[])];
  m.innerHTML=head('Agenda social media',`<div class="row"><button class="btn o sm" id="pw">← Semana</button><button class="btn o sm" id="hj">Hoje</button><button class="btn o sm" id="nw">Semana →</button></div>`)+
- `<p class="muted" style="margin:-8px 0 14px">Semana de ${fdate(days[0])} a ${fdate(days[6])}. Cada linha é um cliente. Clique no <b>+</b> de um dia pra agendar.${isDona()?' Todo cliente novo e todo cliente com contrato ativo entra aqui sozinho.':''}</p>`+
- (rows.length?`<div class="ag"><table><thead><tr><th>Cliente</th>${days.map((d,i)=>`<th class="${d===h?'today':''}">${dn[i]} ${fdate(d)}</th>`).join('')}</tr></thead><tbody>${rows.map(([cid,cn])=>`<tr><td class="cl">${esc(cn)}</td>${days.map(d=>`<td>${ts.filter(t=>(t.cliente_id||'')===cid&&t.data===d).map(t=>`<div class="it${t.status==='feito'?' feito':''}" data-t="${t.id}" title="${esc(nome(P(t.responsavel)))}">${esc(t.tipo!=='tarefa'?t.tipo+' · ':'')}${esc(t.titulo)}</div>`).join('')}<button class="plus" data-c="${cid}" data-d="${d}" aria-label="Agendar">+</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum cliente com Social media ainda. Cadastre em <b>Clientes</b> e marque a área “Social media”.</div>');
+ `<p class="muted" style="margin:-8px 0 14px">Semana de ${fdate(days[0])} a ${fdate(days[6])}. Cada linha é um cliente. Clique no <b>+</b> de um dia pra agendar, e arraste uma tarefa pra mudar o dia.${isDona()?' Todo cliente novo e todo cliente com contrato ativo entra aqui sozinho.':''}</p>`+
+ (rows.length?`<div class="ag"><table><thead><tr><th>Cliente</th>${days.map((d,i)=>`<th class="${d===h?'today':''}">${dn[i]} ${fdate(d)}</th>`).join('')}</tr></thead><tbody>${rows.map(([cid,cn])=>`<tr><td class="cl">${esc(cn)}</td>${days.map(d=>`<td data-cd="${d}" data-cc="${cid}">${ts.filter(t=>(t.cliente_id||'')===cid&&t.data===d).map(t=>`<div class="it${t.status==='feito'?' feito':''}" data-t="${t.id}" title="${esc(nome(P(t.responsavel)))}">${esc(t.tipo!=='tarefa'?t.tipo+' · ':'')}${esc(t.titulo)}</div>`).join('')}<button class="plus" data-c="${cid}" data-d="${d}" aria-label="Agendar">+</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum cliente com Social media ainda. Cadastre em <b>Clientes</b> e marque a área “Social media”.</div>');
  const rl=()=>render('agenda');
  const mv=n=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);ST.agS=iso(d);rl()};
  $('#pw').onclick=()=>mv(-7);$('#nw').onclick=()=>mv(7);$('#hj').onclick=()=>{ST.agS=null;rl()};
- m.addEventListener('click',e=>{const p=e.target.closest('.plus');if(p){taskModal(null,rl,{area:'social',cliente_id:p.dataset.c,data:p.dataset.d,tipo:'post',responsavel:''});return}
-  const it=e.target.closest('[data-t]');if(it)taskModal(ts.find(t=>t.id===it.dataset.t),rl)});}
+ let dragged=false;
+ m.addEventListener('click',e=>{if(dragged){dragged=false;return}const p=e.target.closest('.plus');if(p){taskModal(null,rl,{area:'social',cliente_id:p.dataset.c,data:p.dataset.d,tipo:'post',responsavel:''});return}
+  const it=e.target.closest('[data-t]');if(it)taskModal(ts.find(t=>t.id===it.dataset.t),rl)});
+ const tdAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('.ag td[data-cd]')};
+ m.addEventListener('pointerdown',e=>{const it=e.target.closest('.ag .it');if(!it||e.button>0)return;
+  const t=ts.find(x=>x.id===it.dataset.t);if(!t)return;const x0=e.clientX,y0=e.clientY,touch=e.pointerType!=='mouse';let gh=null,over=null,lp=null,armed=!touch;
+  if(touch)lp=setTimeout(()=>{armed=true;it.classList.add('lift');navigator.vibrate&&navigator.vibrate(20)},280);
+  const start=()=>{gh=it.cloneNode(true);gh.className='it ghost';gh.style.width=it.offsetWidth+'px';document.body.appendChild(gh);it.classList.add('lift');document.body.classList.add('dragging')};
+  const move=ev=>{if(!armed){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){clearTimeout(lp);end()}return}
+   if(!gh){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;start()}
+   ev.preventDefault();gh.style.left=ev.clientX-gh.offsetWidth/2+'px';gh.style.top=ev.clientY-14+'px';
+   const td=tdAt(ev.clientX,ev.clientY);if(td!==over){over&&over.classList.remove('drop');over=td;over&&over.classList.add('drop')}};
+  const up=async ev=>{clearTimeout(lp);const had=!!gh;end();if(!had)return;dragged=true;setTimeout(()=>dragged=false,300);
+   const td=tdAt(ev.clientX,ev.clientY);if(!td)return;const d=td.dataset.cd,c=td.dataset.cc||null;
+   if(d===t.data&&(c||'')===(t.cliente_id||''))return;
+   td.insertBefore(it,td.querySelector('.plus'));t.data=d;t.cliente_id=c;
+   try{await q(SB.from('tarefas').update({data:d,cliente_id:c}).eq('id',t.id));toast('Tarefa movida pra '+fdate(d))}catch(err){rl()}};
+  const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',end);gh&&gh.remove();gh=null;over&&over.classList.remove('drop');over=null;it.classList.remove('lift');document.body.classList.remove('dragging')};
+  addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',end)});}
 
 
 /* ================= REUNIÕES ================= */
