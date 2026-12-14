@@ -797,18 +797,19 @@ addEventListener('resize',frame);frame();
 </style>
 
 <style>
-/* hero no mobile: igual ao desktop, texto à esquerda e caos à direita */
+/* hero no mobile: título e texto em cima, o caos como ilustração embaixo */
 @media(max-width:900px){
- .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:4px;padding-top:96px;padding-bottom:40px;min-height:0}
- .hero .stage{order:0;min-height:880px;zoom:.5;align-self:stretch}
- .hero .win{top:var(--y);width:210px;font-size:14px}
+ .hero{grid-template-columns:minmax(0,1fr);align-items:start;gap:0;padding:108px var(--gut) 30px;min-height:0}
+ .hero h1{font-size:clamp(68px,22vw,150px)}
+ .hero .sub{font-size:clamp(16px,4.3vw,20px);line-height:1.45;margin-top:18px;max-width:22em;min-height:4.4em}
+ .hero .stage{order:1;zoom:.62;height:600px;min-height:0;margin:6px calc(-1*var(--gut)/.62) 0;align-self:auto}
+ .hero .win{top:var(--y);width:230px;font-size:14px}
  .hero .win:nth-child(n+7){display:block}
  .hero .win time{display:block}
- .hero .esc .hint{font-size:24px;line-height:1.3;padding:10px 18px;top:calc(100% + 26px);z-index:5;white-space:normal;width:300px;text-align:center;background:rgba(0,0,40,.55);border-radius:20px}
- .hero h1{font-size:clamp(42px,12.6vw,110px)}
- .hero .sub{font-size:clamp(13px,3.6vw,18px);margin-top:16px}
- .hero .row{gap:8px;margin-top:18px}
- .hero .row .btn{font-size:13px;padding:11px 14px}
+ .hero .esc .cap{width:250px}
+ .hero .esc .lbl{font-size:74px}
+ .hero .esc{z-index:6}
+ .hero .esc .hint{font-size:20px;padding:9px 18px;top:calc(100% + 30px);background:#0000b8;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 }
 </style>
 </body>
