@@ -161,19 +161,32 @@ svg.ic{width:1em;height:1em;fill:currentColor}
 .exp .rest p{margin:0 0 16px;max-width:34em}
 @media(max-width:760px){.exp{grid-template-columns:1fr}.hub{text-align:center}.mani .hand{display:block;text-align:center;margin:12px auto 0;transform:rotate(-2.2deg);transform-origin:center}.mani .vs{text-align:center;margin-inline:auto}}
 </style>
-<section class="mani" id="hub">
+<style>
+.vb .hub{text-align:center}
+.vb .lede{text-align:center;font-size:clamp(17px,1.6vw,21px);line-height:1.6;max-width:34em;margin:22px auto 0}
+.vb .lede mark{background:var(--k);color:#fff;padding:2px 8px;border-radius:0;font-weight:800;box-decoration-break:clone;-webkit-box-decoration-break:clone}.vb .lede mark b{color:var(--g)}
+.vb .stagecard{margin:clamp(34px,4vw,56px) auto 0;max-width:980px;border:2px dashed #c8c8c4;border-radius:22px;padding:clamp(12px,2vw,22px) clamp(12px,2vw,26px) 14px}
+.vb .stagecard canvas{display:block;width:100%;height:clamp(190px,20vw,240px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.vb .stagecard canvas:focus-visible{outline:3px solid var(--b);outline-offset:6px;border-radius:8px}
+.vb .stagecard .ft{text-align:center;font-size:13.5px;color:#666;margin:8px 0 0}
+.vb .stagecard .ft b{color:var(--k)}
+.vb .stagecard kbd{font:inherit;font-weight:700;color:var(--k);border:1.5px solid #bbb;border-bottom-width:3px;border-radius:6px;padding:0 6px;background:#fff}
+.vb .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,60px);max-width:980px;margin:clamp(34px,4vw,56px) auto 0}
+.vb .cols p{margin:0;font-size:16.5px;line-height:1.6}
+.vb .cols p::before{content:"*";display:block;color:var(--b);font-weight:800;font-size:34px;line-height:1;margin-bottom:6px}
+@media(max-width:760px){.vb .cols{grid-template-columns:1fr}.vb .lede{font-size:16px}}
+</style>
+<section class="mani vb" id="hub">
  <div class="wrap">
   <h2 class="hub" data-e="hub-1">Nós escoltamos a sua marca<span class="d">.</span></h2>
-  <div class="game">
+  <p class="lede" data-e="hub-4">Sabe aquele modelo de agência com uma pessoa cuidando de vinte perfis e post saindo só pra cumprir calendário? <mark>A escolta<b>*</b> nasceu pra fazer diferente.</mark></p>
+  <div class="stagecard">
    <canvas id="run" tabindex="0" aria-label="Joguinho: o e e o c escoltam o s pulando os B.O.s. Toque ou aperte espaço para pular."></canvas>
-   <p class="gh" data-e="hub-3"><span>O <b>e</b> e o <b>c</b> escoltam o <b>s</b>, a sua marca, pulando todo B.O. do caminho.</span><span>Pra pular: toque no jogo ou aperte <kbd>espaço</kbd></span></p>
+   <p class="ft" data-e="hub-3">O <b>e</b> e o <b>c</b> escoltam o <b>s</b>, a sua marca, pulando todo B.O. · toque ou <kbd>espaço</kbd></p>
   </div>
-  <div class="exp">
-   <p class="vs" data-e="hub-4">Sabe aquele modelo de agência com uma pessoa cuidando de vinte perfis e post saindo só pra cumprir calendário?<br><mark>A escolta<b>*</b> nasceu pra fazer diferente.</mark></p>
-   <div class="rest">
-    <p data-e="hub-5">Aqui, cada marca tem um colaborador dedicado à sua conta, que entende o negócio e cuida da operação de perto. A partir daí, especialistas do nosso próprio time, em cada área, se juntam pra montar um marketing completo, do planejamento à execução.</p>
-    <p data-e="hub-6">Sobra espaço pra pensar antes de fazer. Porque a gente não quer que a sua marca tenha só um monte de posts. A gente quer que cada coisa tenha um porquê.</p>
-   </div>
+  <div class="cols">
+   <p data-e="hub-5">Aqui, cada marca tem um colaborador dedicado à sua conta, que entende o negócio e cuida da operação de perto. A partir daí, especialistas do nosso próprio time, em cada área, se juntam pra montar um marketing completo, do planejamento à execução.</p>
+   <p data-e="hub-6">Sobra espaço pra pensar antes de fazer. Porque a gente não quer que a sua marca tenha só um monte de posts. A gente quer que cada coisa tenha um porquê.</p>
   </div>
  </div>
 </section>
