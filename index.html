@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>escolta* | Aperta o esc*</title>
 <meta property="og:title" content="escolta* | Aperta o esc*">
-<meta property="og:description" content="Hub de marketing: estratégia, redes sociais, vídeo, design, tráfego, eventos e sites. Sua marca nunca caminha sozinha.">
+<meta property="og:description" content="Hub de marketing: estratégia, redes sociais, vídeo, design, tráfego, eventos e portfólios. Sua marca nunca caminha sozinha.">
 <meta property="og:image" content="https://somosescolta.com.br/img/og-escolta-3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -16,7 +16,7 @@
 <meta name="twitter:image" content="https://somosescolta.com.br/img/og-escolta-3.jpg">
 <meta property="og:url" content="https://somosescolta.com.br">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="escolta* é um hub de marketing: estratégia, redes sociais, vídeo, design, tráfego, eventos e sites. Sua marca nunca caminha sozinha.">
+<meta name="description" content="escolta* é um hub de marketing: estratégia, redes sociais, vídeo, design, tráfego, eventos e portfólios. Sua marca nunca caminha sozinha.">
 <link rel="icon" href="img/escolta-32.png">
 <link rel="apple-touch-icon" href="img/escolta-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -436,17 +436,7 @@ html.xray .hero,html.xray .plans,html.xray .res,html.xray .dep,html.xray .meta,h
 html.xray .xrtag{display:block}
 @media(max-width:860px){.meta .wrap{grid-template-columns:1fr}}
 </style>
-<section class="meta" id="sites">
- <div class="wrap">
-  <div><h2 class="h2" data-e="sites-1">Gostou deste site? A gente faz o seu.</h2><p class="lead" data-e="sites-2">Este site saiu daqui de dentro: conceito, texto, design, animação e código. Se a sua marca merece uma vitrine assim, a gente desenha do zero, com a sua cara.</p></div>
-  <div class="xr">
-   <p data-e="sites-3">Quer ver por dentro? Liga o raio-x e veja o esqueleto desta página.</p>
-   <ul><li data-e="sites-4">Sites institucionais</li><li data-e="sites-5">Landing pages de campanha e lançamento</li><li data-e="sites-6">Portfólios e páginas de link na bio</li></ul>
-   <div style="display:flex;flex-wrap:wrap;gap:12px"><button class="sw" id="xray" aria-pressed="false"><i></i>Raio-x do site</button><a class="btn" href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Vi%20o%20site%20de%20voc%C3%AAs%20e%20quero%20um%20site%20assim." target="_blank" rel="noopener">Quero um site assim</a></div>
-  </div>
- </div>
-</section>
-<div class="xrtag" aria-hidden="true">Raio-x ligado: esse é o esqueleto do site</div>
+
 
 <!-- CONTATO / FOOTER -->
 <style>
@@ -603,7 +593,7 @@ const SV=[
  {k:'Tráfego pago',s:'Meta, Google, Pinterest',w:'w4',d:'Junto com a gestão de tráfego, a gente cuida da estratégia e dos criativos que fazem o investimento render.',t:['Meta Ads','Google Ads','Pinterest Ads','Criativos para anúncio']},
  {k:'Eventos',s:'do plano ao dia',w:'w4',d:'Fornecedores, time, cronograma, comunicação e cobertura. A gente lidera e faz o evento acontecer, antes, durante e depois.',t:['Produção','Fornecedores','Cobertura','Pós-evento']},
  {k:'Canais próprios',s:'WhatsApp e e-commerce',w:'w4',d:'Comunidades de WhatsApp, e-commerce e automações: canais da marca que vendem sem depender só de mídia paga.',t:['Comunidade VIP','E-commerce','Automações','Cupons de canal']},
- {k:'Criação de sites',s:'como este aqui',w:'w4',d:'Sites, landing pages e portfólios com conceito, texto, design e código. Você está navegando num exemplo agora mesmo.',t:['Conceito','Texto','Design','Desenvolvimento']},
+ {k:'Criação de portfólio',s:'pra mostrar o que você faz',w:'w4',d:'Portfólios e apresentações da marca com conceito, texto e design: o material certo pra mostrar o seu trabalho e fechar negócio.',t:['Conceito','Texto','Design','Diagramação']},
  {k:'Podcast',s:'produção executiva',w:'w4',d:'Produção executiva de podcast: formato, pauta, convidados, captação, cortes e trailer, pra o projeto ter cara de marca.',t:['Formato e pauta','Captação','Cortes','Trailer']}
 ];
 const kb=$('kb'),out=$('out');
@@ -621,7 +611,7 @@ const PL=[
 ];
 $('pg').innerHTML=PL.map(p=>`<article class="pk${p.main?' main':''}"><div class="face"><span class="kl"><span>${esc(p.kl)}</span><span>${esc(p.tag)}</span></span>${p.main?'<span class="tag">Tecla maior, menos B.O.</span>':''}<h3>${esc(p.k)}</h3><p class="one">${esc(p.one)}</p><ul>${p.li.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="btn" href="${wa('Oi, Escolta! '+p.m+'.')}" target="_blank" rel="noopener">${esc(p.bl)}</a></div></article>`).join('');
 
-$('solo').innerHTML=['Estratégia','Redes sociais','Eventos','Tráfego pago','Design','Criação de sites','Edição de vídeo','Produção executiva de podcast','Creators e UGC','Canais próprios'].map(x=>`<li><a href="${wa('Oi, Escolta! Tenho interesse em: '+x+'.')}" target="_blank" rel="noopener">${esc(x)}</a></li>`).join('');
+$('solo').innerHTML=['Estratégia','Redes sociais','Eventos','Tráfego pago','Design','Criação de portfólio','Edição de vídeo','Produção executiva de podcast','Creators e UGC','Canais próprios'].map(x=>`<li><a href="${wa('Oi, Escolta! Tenho interesse em: '+x+'.')}" target="_blank" rel="noopener">${esc(x)}</a></li>`).join('');
 /* ---------- resultados ---------- */
 const RS=[
  {tg:'Instagram · conteúdo e creators',n:'1,1',u:'mi',h:'visualizações em um mês',p:'+17,2% no período. 305 mil contas alcançadas (+72,8%) e cerca de 81% das views vindas de quem ainda não seguia.',ev:['ig-views','ig-alc','ig-seg','ig-nseg','ig-liq','ig-chart','ig-int','ig-perfil'],ec:'Recortes do painel do Instagram, 30/10 a 28/11/2026.',b:1},
@@ -717,7 +707,7 @@ setStep(0);
 new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting&&!RM){o.disconnect();auto=setInterval(()=>{if(sc>=4){clearInterval(auto);return}setStep(sc+1)},1600)}}),{threshold:.5}).observe($('steps'));
 
 /* ---------- raio-x ---------- */
-$('xray').onclick=e=>{const on=document.documentElement.classList.toggle('xray');e.currentTarget.setAttribute('aria-pressed',on)};
+
 
 /* ---------- contadores ---------- */
 const cio=new IntersectionObserver((es,o)=>es.forEach(e=>{if(!e.isIntersecting)return;o.unobserve(e.target);const el=e.target,txt=el.firstChild;if(!txt||txt.nodeType!==3)return;
