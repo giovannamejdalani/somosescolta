@@ -185,7 +185,7 @@ svg.ic{width:1em;height:1em;fill:currentColor}
    <p class="ft" data-e="hub-3">O <b>e</b> come os asteriscos e foge dos B.O.s pela sua marca · toque ou use <kbd>↑</kbd> <kbd>↓</kbd></p>
   </div>
   <div class="cols">
-   <p data-e="hub-5">Aqui, cada marca tem um colaborador dedicado à sua conta, que entende o negócio e cuida da operação de perto. A partir daí, especialistas do nosso próprio time, em cada área, se juntam pra montar um marketing completo, do planejamento à execução.</p>
+   <p data-e="hub-5">Aqui, cada marca tem um colaborador dedicado à sua conta, que entende o negócio e cuida da operação de perto. A partir daí, especialistas do nosso próprio time, em cada área, se juntam pra montar um marketing completo, do planejamento à execução. Atendemos marcas de todos os portes, no Brasil inteiro, 100% online.</p>
    <p data-e="hub-6">Sobra espaço pra pensar antes de fazer. Porque a gente não quer que a sua marca tenha só um monte de posts. A gente quer que cada coisa tenha um porquê.</p>
   </div>
  </div>
@@ -606,7 +606,7 @@ showSv(0);
 /* ---------- planos ---------- */
 const PL=[
  {kl:'enter ↵',k:'Social Media',tag:'Mensal',one:'Redes consistentes, bonitas e com cara de marca.',li:['Planejamento e calendário editorial','Posts e stories','Edição de vídeo (reels e cortes)','Copy, legendas e storytelling','Roteiros com bons ganchos (adicional)'],m:'Quero o plano de Social Media',bl:'Quero Social Media'},
- {kl:'espaço',k:'Marketing 360',tag:'O mais completo',one:'A marca inteira, de ponta a ponta: estratégia, conteúdo e execução. Tudo do Social Media e mais:',li:['Estratégia e campanhas 360','Tráfego pago (Meta, Google e Pinterest Ads)','Design e direção criativa','Edição de vídeo','Eventos e projetos','Criação de sites e landing pages','Produção executiva de podcast','Creators, influencers e UGC','Criativos para tráfego','Gestão e organização do time'],m:'Quero o Marketing 360',bl:'Quero o Marketing 360',main:1},
+ {kl:'espaço',k:'Marketing 360',tag:'O mais completo',one:'A marca inteira, de ponta a ponta: estratégia, conteúdo e execução. Tudo do Social Media e mais:',li:['Estratégia e campanhas 360','Tráfego pago (Meta, Google e Pinterest Ads)','Design e direção criativa','Edição de vídeo','Eventos e projetos','Produção executiva de podcast','Creators, influencers e UGC','Criativos para tráfego','Gestão e organização do time'],m:'Quero o Marketing 360',bl:'Quero o Marketing 360',main:1},
  {kl:'tab',k:'Organização de Perfil',tag:'Pontual',one:'Seu perfil pronto pra ser encontrado e passar confiança.',li:['Bio e @ otimizados para a busca','Foto de perfil e logo','Destaques organizados','3 posts fixados','Agregador de links'],m:'Quero organizar meu perfil',bl:'Organizar meu perfil'}
 ];
 $('pg').innerHTML=PL.map(p=>`<article class="pk${p.main?' main':''}"><div class="face"><span class="kl"><span>${esc(p.kl)}</span><span>${esc(p.tag)}</span></span>${p.main?'<span class="tag">Tecla maior, menos B.O.</span>':''}<h3>${esc(p.k)}</h3><p class="one">${esc(p.one)}</p><ul>${p.li.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="btn" href="${wa('Oi, Escolta! '+p.m+'.')}" target="_blank" rel="noopener">${esc(p.bl)}</a></div></article>`).join('');
