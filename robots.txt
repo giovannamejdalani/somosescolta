@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /crm/
+Disallow: /data/
+
+Sitemap: https://somosescolta.com.br/sitemap.xml
