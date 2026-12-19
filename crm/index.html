@@ -277,7 +277,7 @@ function shell(){
  ${ar.find(a=>a.id==='social')?'<button class="nav" data-v="agenda"><span class="ic">🗓</span>Agenda social media</button>':''}
  <div class="grp">Agência</div>
  <button class="nav" data-v="clientes"><span class="ic">◎</span>Clientes</button>
- ${d?`<button class="nav" data-v="leads"><span class="ic">↗</span>Leads</button><button class="nav" data-v="contratos"><span class="ic">✎</span>Contratos e gastos</button><button class="nav" data-v="resultados"><span class="ic">▲</span>Resultados</button><button class="nav" data-v="equipe"><span class="ic">☺</span>Equipe e quadros</button>`:''}
+ ${d?`<button class="nav" data-v="leads"><span class="ic">↗</span>Leads</button><button class="nav" data-v="contratos"><span class="ic">✎</span>Contratos e gastos</button><button class="nav" data-v="freelas"><span class="ic">✦</span>Freelas</button><button class="nav" data-v="resultados"><span class="ic">▲</span>Resultados</button><button class="nav" data-v="equipe"><span class="ic">☺</span>Equipe e quadros</button>`:''}
  <div class="me">${av(ST.me)}<div style="min-width:0;flex:1"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nome(ST.me))}</div><div class="muted" style="font-size:12px">${d?'Dona':'Colaborador(a)'}</div></div><button class="btn o sm" id="out">Sair</button></div>
  </aside><main class="main" id="main"></main></div>`;
  $('#side').onclick=e=>{const b=e.target.closest('[data-v]');if(b){go(b.dataset.v);$('#side').classList.remove('open')}};
@@ -290,8 +290,8 @@ async function render(v){
  ST.cur=v;$$('.nav').forEach(n=>n.setAttribute('aria-current',n.dataset.v===v?'page':'false'));
  const m0=$('#main');if(!m0)return;const m=m0.cloneNode(false);m0.replaceWith(m);m.innerHTML='<p class="muted">Carregando…</p>';
  const ci=v.indexOf(':'),k=ci<0?v:v.slice(0,ci),arg=ci<0?undefined:v.slice(ci+1);
- const V={inicio,minha,chat:chatView,area:areaView,agenda:agendaView,clientes:clientesView,leads:leadsView,contratos:contratosView,resultados:resultadosView,equipe:equipeView,reunioes:reunioesView}[k];
- if(!V||(!isDona()&&['leads','contratos','resultados','equipe'].includes(k))){m.innerHTML='<div class="empty">Essa página não existe ou é só da Gio.</div>';return}
+ const V={inicio,minha,chat:chatView,area:areaView,agenda:agendaView,clientes:clientesView,leads:leadsView,contratos:contratosView,resultados:resultadosView,equipe:equipeView,reunioes:reunioesView,freelas:freelasView}[k];
+ if(!V||(!isDona()&&['leads','contratos','resultados','equipe','freelas'].includes(k))){m.innerHTML='<div class="empty">Essa página não existe ou é só da Gio.</div>';return}
  try{await V(m,arg)}catch(e){console.error(e);m.innerHTML='<div class="empty">Não deu pra carregar. Tenta de novo.</div>'}}
 const head=(t,btns='')=>`<div class="top"><h1>${t}<span class="dot">.</span></h1>${btns}</div>`;
 
@@ -475,6 +475,51 @@ function reuniaoModal(x,rl){const novo=!x;x=x||{titulo:'',data:hoje(),hora:'',du
   extra:(!novo&&/^https?:/.test(x.local)?`<a class="btn g" target="_blank" rel="noopener" href="${esc(x.local)}">Chamada</a>`:'')+(!novo?'<button class="btn o" type="button" id="gcal">Google Agenda</button>':'')});
  ov.querySelector('#gcal')?.addEventListener('click',()=>{const t=(x.hora||'09:00').slice(0,5).replace(':','');const st=new Date(`${x.data}T${(x.hora||'09:00').slice(0,5)}`);const en=new Date(st.getTime()+(x.duracao||60)*6e4);const fmt=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';
   window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.titulo)+'&dates='+fmt(st)+'/'+fmt(en)+'&ctz=America/Sao_Paulo&details='+encodeURIComponent(x.pauta||'')+'&location='+encodeURIComponent(x.local||''),'_blank')});}
+
+/* ================= FREELAS ================= */
+const FST=[['orcamento','Orçamento'],['andamento','Em andamento'],['entregue','Entregue'],['cancelado','Cancelado']];
+const FPG=[['pendente','A receber'],['parcial','Pago em parte'],['pago','Pago']];
+const FTIPOS=['Design','Social media','Vídeo e edição','Evento','Portfólio','Podcast','Tráfego pago','Site','Fotografia','Consultoria','Outro'];
+async function freelasView(m,filtro){
+ let fs=[],err=false;try{const r=await SB.from('freelas').select('*').order('prazo',{ascending:true,nullsFirst:false});if(r.error)throw r.error;fs=r.data}catch(e){err=true}
+ const h=hoje(),ano=h.slice(0,4),mes=h.slice(0,7);
+ const st=Object.fromEntries(FST),pg=Object.fromEntries(FPG);
+ const ativos=fs.filter(f=>f.status==='andamento');
+ const receber=fs.filter(f=>f.status!=='cancelado'&&f.pagamento!=='pago').reduce((a,f)=>a+Math.max(0,(Number(f.valor)||0)-(Number(f.valor_pago)||0)),0);
+ const recMes=fs.filter(f=>(f.pago_em||'').startsWith(mes)).reduce((a,f)=>a+(Number(f.valor_pago)||0),0);
+ const recAno=fs.filter(f=>(f.pago_em||'').startsWith(ano)).reduce((a,f)=>a+(Number(f.valor_pago)||0),0);
+ const atrasados=ativos.filter(f=>f.prazo&&f.prazo<h).length;
+ const fil=filtro||'abertos';
+ const lista=fs.filter(f=>fil==='todos'?true:fil==='abertos'?['orcamento','andamento'].includes(f.status):f.status===fil);
+ const cor={orcamento:'var(--b)',andamento:'var(--gd)',entregue:'#888',cancelado:'var(--r)'};
+ const wa=t=>{const d=String(t||'').replace(/\D/g,'');return d.length>=10?'https://wa.me/'+(d.length<=11?'55'+d:d):''};
+ m.innerHTML=head('Freelas','<button class="btn" id="nf">+ Novo freela</button>')+
+  '<p class="muted" style="margin:-6px 0 16px">Trabalhos pontuais, fora dos contratos mensais: o que é, pra quem, quanto e até quando.</p>'+
+  (err?'<div class="empty">A tabela de freelas ainda não foi criada no banco. Avisa o Claude.</div>':
+  `<div class="cards" style="margin-bottom:18px"><div class="card stat b"><div class="n">${ativos.length}</div><div class="t">em andamento${atrasados?` · <b style="color:var(--r)">${atrasados} atrasado${atrasados>1?'s':''}</b>`:''}</div></div><div class="card stat"><div class="n" style="color:${receber?'var(--r)':'inherit'}">${money(receber)||'R$ 0,00'}</div><div class="t">a receber</div></div><div class="card stat g"><div class="n">${money(recMes)||'R$ 0,00'}</div><div class="t">recebido este mês</div></div><div class="card stat"><div class="n">${money(recAno)||'R$ 0,00'}</div><div class="t">recebido em ${ano}</div></div></div>`+
+  `<div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap">${[['abertos','Abertos'],...FST,['todos','Todos']].map(([k,t])=>`<button class="btn ${k===fil?'':'o'} sm" data-fil="${k}">${t} <span style="opacity:.6">${k==='todos'?fs.length:k==='abertos'?fs.filter(f=>['orcamento','andamento'].includes(f.status)).length:fs.filter(f=>f.status===k).length}</span></button>`).join('')}</div>`+
+  (lista.length?`<div class="tw"><table class="tbl"><thead><tr><th>Trabalho</th><th>Cliente</th><th>Contato</th><th>Valor</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${lista.map(f=>{const late=f.status==='andamento'&&f.prazo&&f.prazo<h;const w=wa(f.contato_tel);return `<tr class="cl" data-f="${f.id}"><td><b>${esc(f.titulo)}</b>${f.tipo?` <span class="chip">${esc(f.tipo)}</span>`:''}${f.descricao?`<div class="muted" style="font-size:13px">${esc(f.descricao.slice(0,90))}${f.descricao.length>90?'…':''}</div>`:''}</td><td>${esc(f.cliente||C(f.cliente_id)?.nome||'—')}</td><td>${esc(f.contato_nome||'')}${w?`<div><a href="${w}" target="_blank" rel="noopener" data-stop style="font-size:13px">WhatsApp</a></div>`:f.contato_tel?`<div class="muted" style="font-size:13px">${esc(f.contato_tel)}</div>`:''}</td><td>${money(f.valor)}<div style="font-size:12px;margin-top:2px"><span class="chip" style="${f.pagamento==='pago'?'background:var(--gd);color:#fff':f.pagamento==='parcial'?'':'color:var(--r)'}">${pg[f.pagamento]||''}</span></div></td><td style="${late?'color:var(--r);font-weight:700':''}">${f.prazo?fdate(f.prazo):'—'}${late?'<div style="font-size:12px">atrasado</div>':''}</td><td><span class="chip" style="border-left:3px solid ${cor[f.status]}">${st[f.status]||f.status}</span></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nenhum freela aqui. Clica em + Novo freela.</div>'));
+ const rl=()=>render('freelas'+(fil!=='abertos'?':'+fil:''));
+ $('#nf').onclick=()=>freelaModal(null,rl);
+ m.querySelectorAll('[data-fil]').forEach(b=>b.onclick=()=>go('freelas'+(b.dataset.fil==='abertos'?'':':'+b.dataset.fil)));
+ m.querySelectorAll('[data-stop]').forEach(a=>a.onclick=e=>e.stopPropagation());
+ m.querySelectorAll('[data-f]').forEach(r=>r.onclick=()=>freelaModal(fs.find(f=>f.id===r.dataset.f),rl));}
+function freelaModal(f,rl){const novo=!f;f=f||{titulo:'',tipo:'',descricao:'',cliente:'',cliente_id:'',contato_nome:'',contato_tel:'',contato_email:'',origem:'',valor:'',valor_pago:'',pagamento:'pendente',forma_pagamento:'',pago_em:'',inicio:hoje(),prazo:'',status:'orcamento',responsavel:ST.me.id,link:'',notas:''};
+ const{ov}=modal(novo?'Novo freela':f.titulo,
+  fl('Trabalho',inp('titulo',f.titulo,'text','required placeholder="Ex.: Identidade visual da padaria, edição de 4 Reels"'))+
+  `<div class="g2">${fl('Tipo',inp('tipo',f.tipo,'text','list="ftipos" placeholder="Design, vídeo, evento…"'))}${fl('Status',sel('status',FST,f.status))}</div>`+
+  fl('Descrição / escopo',txa('descricao',f.descricao,'style="min-height:80px" placeholder="O que foi combinado: entregas, quantidade, formatos, revisões…"'))+
+  `<div class="sec" style="margin:14px 0 6px">Cliente e contato</div><div class="g2">${fl('Cliente',inp('cliente',f.cliente,'text','placeholder="Nome da pessoa ou empresa"'))}${fl('Ou cliente já cadastrado',sel('cliente_id',optClientes('— nenhum —'),f.cliente_id||''))}${fl('Nome do contato',inp('contato_nome',f.contato_nome,'text'))}${fl('WhatsApp / telefone',inp('contato_tel',f.contato_tel,'tel','placeholder="(22) 99999-9999"'))}${fl('E-mail',inp('contato_email',f.contato_email,'email'))}${fl('Como chegou',inp('origem',f.origem,'text','list="forig" placeholder="Indicação, Instagram, Facebook…"'))}</div>`+
+  `<div class="sec" style="margin:14px 0 6px">Prazo e dinheiro</div><div class="g2">${fl('Início',inp('inicio',f.inicio,'date'))}${fl('Prazo de entrega',inp('prazo',f.prazo,'date'))}${fl('Valor combinado (R$)',inp('valor',f.valor,'number','step="0.01" min="0"'))}${fl('Já recebido (R$)',inp('valor_pago',f.valor_pago,'number','step="0.01" min="0"'))}${fl('Pagamento',sel('pagamento',FPG,f.pagamento))}${fl('Recebido em',inp('pago_em',f.pago_em,'date'))}${fl('Forma de pagamento',inp('forma_pagamento',f.forma_pagamento,'text','list="fforma" placeholder="Pix, cartão, 50% + 50%…"'))}${fl('Quem faz',sel('responsavel',[['','—'],...ST.perfis.map(p=>[p.id,nome(p)])],f.responsavel||''))}</div>`+
+  fl('Link (pasta, arquivos, entrega)',inp('link',f.link,'url','placeholder="https://drive.google.com/…"'))+
+  fl('Anotações',txa('notas',f.notas,'style="min-height:70px"'))+
+  `<datalist id="ftipos">${FTIPOS.map(t=>`<option>${t}</option>`).join('')}</datalist><datalist id="forig"><option>Indicação</option><option>Instagram</option><option>Facebook</option><option>WhatsApp</option><option>Google</option><option>Cliente antigo</option></datalist><datalist id="fforma"><option>Pix</option><option>Transferência</option><option>Cartão</option><option>Boleto</option><option>50% antes + 50% na entrega</option></datalist>`,
+ {onSave:async x=>{const vp=x.valor_pago===''?null:Number(x.valor_pago),v=x.valor===''?null:Number(x.valor);
+   let pag=x.pagamento;if(v&&vp!=null){if(vp>=v)pag='pago';else if(vp>0&&pag==='pendente')pag='parcial'}
+   const row={titulo:x.titulo.trim(),tipo:x.tipo.trim(),descricao:x.descricao,cliente:x.cliente.trim(),cliente_id:nul(x.cliente_id),contato_nome:x.contato_nome.trim(),contato_tel:x.contato_tel.trim(),contato_email:x.contato_email.trim(),origem:x.origem.trim(),valor:v,valor_pago:vp,pagamento:pag,forma_pagamento:x.forma_pagamento.trim(),pago_em:nul(x.pago_em)||(pag==='pago'&&f.pagamento!=='pago'?hoje():null),inicio:nul(x.inicio),prazo:nul(x.prazo),status:x.status,responsavel:nul(x.responsavel),link:x.link.trim(),notas:x.notas};
+   if(novo)await q(SB.from('freelas').insert(row));else await q(SB.from('freelas').update(row).eq('id',f.id));toast('Salvo');rl()},
+  onDel:novo?null:async()=>{await q(SB.from('freelas').delete().eq('id',f.id));rl()},
+  extra:(!novo&&f.contato_tel?`<a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${(()=>{const d=f.contato_tel.replace(/\D/g,'');return d.length<=11?'55'+d:d})()}">WhatsApp</a>`:'')+(!novo&&/^https?:/.test(f.link||'')?`<a class="btn o" target="_blank" rel="noopener" href="${esc(f.link)}">Abrir link</a>`:'')});}
 
 /* ================= CLIENTES ================= */
 async function clientesView(m){

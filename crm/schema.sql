@@ -238,3 +238,21 @@ grant select, insert, update, delete on public.reunioes to authenticated;
 
 -- ANIVERSÁRIO DOS CLIENTES
 alter table public.clientes add column if not exists aniversario date;
+
+-- FREELAS (trabalhos pontuais, só a dona vê)
+create table if not exists public.freelas (
+  id uuid primary key default gen_random_uuid(),
+  titulo text not null, tipo text default '', descricao text default '',
+  cliente text default '', cliente_id uuid references public.clientes(id) on delete set null,
+  contato_nome text default '', contato_tel text default '', contato_email text default '', origem text default '',
+  valor numeric, valor_pago numeric, pagamento text default 'pendente' check (pagamento in ('pendente','parcial','pago')),
+  forma_pagamento text default '', pago_em date,
+  inicio date, prazo date,
+  status text default 'orcamento' check (status in ('orcamento','andamento','entregue','cancelado')),
+  responsavel uuid references public.perfis(id) on delete set null,
+  link text default '', notas text default '',
+  criado_por uuid default auth.uid(), criado_em timestamptz default now()
+);
+alter table public.freelas enable row level security;
+drop policy if exists f_all on public.freelas; create policy f_all on public.freelas for all to authenticated using (public.e_dona()) with check (public.e_dona());
+grant select, insert, update, delete on public.freelas to authenticated;
