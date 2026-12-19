@@ -7,6 +7,12 @@
 <meta name="theme-color" content="#f3f3f1">
 <title>escolta* | CRM</title>
 <link rel="icon" href="../img/escolta-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="escolta* CRM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -173,9 +179,9 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 .note .row button{border:0;background:transparent;color:var(--r);font-weight:700;font-size:12px}
 @media(max-width:900px){
  .app{grid-template-columns:1fr}
- .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:40;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.2)}
+ .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:40;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.2)}
  .side.open{transform:none}
- .mtop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;background:rgba(243,243,241,.95);backdrop-filter:blur(8px);padding:10px 14px;border-bottom:1px solid var(--l)}
+ .mtop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;background:rgba(243,243,241,.95);backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--l)}
  .mtop .mb{border:0;background:#fff;border-radius:10px;width:40px;height:40px;font-size:20px;box-shadow:var(--sh)}
  .main{padding:18px 14px 90px}
  .chat{grid-template-columns:1fr;height:auto}
@@ -711,5 +717,6 @@ async function equipeView(m){
 
 boot();
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
