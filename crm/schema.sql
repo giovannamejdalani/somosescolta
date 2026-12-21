@@ -263,3 +263,19 @@ alter table public.freelas add column if not exists entregue_em date;
 alter table public.leads add column if not exists condicao text default '';
 alter table public.leads add column if not exists followups int default 0;
 alter table public.leads add column if not exists ultimo_followup timestamptz;
+
+-- TERCEIRIZADOS (estrategistas e outros contratados por serviço, só a dona vê)
+create table if not exists public.terceirizados (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null,
+  funcao text not null default 'Estrategista',
+  telefone text default '',
+  valor numeric,
+  cobranca text not null default 'projeto' check (cobranca in ('projeto','mensal','hora','diaria')),
+  observacao text default '',
+  criado_em timestamptz default now()
+);
+alter table public.terceirizados enable row level security;
+drop policy if exists tc_all on public.terceirizados; create policy tc_all on public.terceirizados for all to authenticated using (public.e_dona()) with check (public.e_dona());
+revoke all on public.terceirizados from anon;
+grant select, insert, update, delete on public.terceirizados to authenticated;

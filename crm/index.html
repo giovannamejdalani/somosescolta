@@ -195,7 +195,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='9';
+const VER='10';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -807,6 +807,7 @@ async function equipeView(m){
  </tbody></table></div>
  <div class="sec">Quadros da agência<button class="btn o sm" id="na" style="margin-left:auto">+ Novo quadro</button></div>
  <div class="list">${ST.areas.map(a=>`<div class="card row" style="justify-content:space-between"><div class="row"><span class="chip" style="background:none;padding:0"><span class="d" style="width:14px;height:14px;background:${esc(a.cor)}"></span></span><b>${esc(a.nome)}</b></div><button class="btn o sm" data-ea="${a.id}">Editar</button></div>`).join('')}</div>`;
+ await terceirosSec(m);
  const rl=async()=>{await loadBase();shell();go('equipe')};
  $('#ni').onclick=()=>modal('Convidar pessoa',fl('Nome',inp('nome','','text','required'))+fl('E-mail (o mesmo que ela vai usar pra criar a conta)',inp('email','','email','required'))+fl('Quais quadros essa pessoa vê',chks('areas',ST.areas.map(a=>[a.id,a.nome]),[])),{saveTxt:'Convidar',onSave:async f=>{
    const em=f.email.trim().toLowerCase();const ex=ps.find(p=>p.email.toLowerCase()===em);
@@ -826,6 +827,32 @@ async function equipeView(m){
    onDel:novo?null:async()=>{await q(SB.from('areas').delete().eq('id',a.id));rl()}})};
  $('#na').onclick=()=>areaM();
  m.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>areaM(A(b.dataset.ea)));}
+
+/* ================= TERCEIRIZADOS (estrategistas etc., só a dona vê) ================= */
+const TCOB=[['projeto','por projeto'],['mensal','por mês'],['hora','por hora'],['diaria','por diária']];
+async function terceirosSec(m){
+ let ts=[],err=false;try{const r=await SB.from('terceirizados').select('*').order('nome');if(r.error)throw r.error;ts=r.data}catch(e){err=true}
+ const cob=Object.fromEntries(TCOB);
+ const funs=['Estrategista',...[...new Set(ts.map(t=>t.funcao))].filter(f=>f!=='Estrategista').sort((a,b)=>a.localeCompare(b,'pt-BR'))];
+ const box=document.createElement('div');
+ box.innerHTML='<div class="sec">Terceirizados</div><p class="muted" style="margin:0 0 12px">Gente de fora que você contrata por serviço. Só você vê: a pessoa não ganha acesso ao CRM.</p>'+
+ (err?'<div class="empty">A tabela de terceirizados ainda não foi criada no banco. Roda o SQL no Supabase e recarrega a página.</div>':
+ funs.map(fn=>{const l=ts.filter(t=>t.funcao===fn);return `<div class="row" style="justify-content:space-between;margin:14px 0 8px"><b>${esc(fn)} <span class="muted">(${l.length})</span></b><button class="btn o sm" data-nt="${esc(fn)}">+ Adicionar pessoa</button></div>`+
+  (l.length?`<div class="tw"><table class="tbl"><thead><tr><th>Pessoa</th><th>Quanto cobra</th><th>Observação</th><th></th></tr></thead><tbody>${l.map(t=>{const w=wa(t.telefone);return `<tr class="cl" data-t="${t.id}"><td><b>${esc(t.nome)}</b>${w?`<div><a href="${w}" target="_blank" rel="noopener" data-stop style="font-size:13px">WhatsApp</a></div>`:''}</td><td>${t.valor==null?'<span class="muted">a combinar</span>':`${money(t.valor)} <span class="muted" style="font-size:13px">${cob[t.cobranca]||''}</span>`}</td><td style="white-space:pre-wrap">${esc(t.observacao||'')}</td><td><button class="btn o sm">Editar</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Ninguém aqui ainda. Clica em + Adicionar pessoa.</div>')}).join(''));
+ m.appendChild(box);
+ const rl=()=>render('equipe');
+ box.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>terceiroModal(null,b.dataset.nt,funs,rl));
+ box.querySelectorAll('[data-stop]').forEach(a=>a.onclick=e=>e.stopPropagation());
+ box.querySelectorAll('[data-t]').forEach(r=>r.onclick=()=>terceiroModal(ts.find(t=>t.id===r.dataset.t),null,funs,rl));}
+function terceiroModal(t,funcao,funs,rl){const novo=!t;t=t||{nome:'',funcao,telefone:'',valor:'',cobranca:'projeto',observacao:''};
+ modal(novo?'Adicionar '+funcao.toLowerCase():t.nome,
+  `<div class="g2">${fl('Nome',inp('nome',t.nome,'text','required'))}${fl('Função',inp('funcao',t.funcao,'text','required list="tfuns"'))}${fl('Quanto cobra (R$)',inp('valor',t.valor,'number','step="0.01" min="0" placeholder="Vazio = a combinar"'))}${fl('Cobrança',sel('cobranca',TCOB,t.cobranca))}${fl('WhatsApp',inp('telefone',t.telefone,'tel','placeholder="(22) 99999-9999"'))}</div>`+
+  fl('Observação',txa('observacao',t.observacao,'style="min-height:100px" placeholder="Ex.: experiência, prazo, o que está incluso no valor…"'))+
+  `<datalist id="tfuns">${funs.map(f=>`<option>${esc(f)}</option>`).join('')}</datalist>`,
+ {onSave:async f=>{if(!f.nome.trim()||!f.funcao.trim()){toast('Preenche o nome e a função',true);return false}
+   const row={nome:f.nome.trim(),funcao:f.funcao.trim(),telefone:f.telefone.trim(),valor:f.valor===''?null:Number(f.valor),cobranca:f.cobranca,observacao:f.observacao.trim()};
+   if(novo)await q(SB.from('terceirizados').insert(row));else await q(SB.from('terceirizados').update(row).eq('id',t.id));toast('Salvo');rl()},
+  onDel:novo?null:async()=>{await q(SB.from('terceirizados').delete().eq('id',t.id));toast('Apagado');rl()}});}
 
 boot();
 </script>
