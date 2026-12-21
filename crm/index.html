@@ -195,7 +195,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='10';
+const VER='11';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -283,7 +283,7 @@ function shell(){
  ${ar.find(a=>a.id==='social')?'<button class="nav" data-v="agenda"><span class="ic">🗓</span>Agenda social media</button>':''}
  <div class="grp">Agência</div>
  <button class="nav" data-v="clientes"><span class="ic">◎</span>Clientes</button>
- ${d?`<button class="nav" data-v="leads"><span class="ic">↗</span>Leads</button><button class="nav" data-v="contratos"><span class="ic">✎</span>Contratos e gastos</button><button class="nav" data-v="freelas"><span class="ic">✦</span>Freelas</button><button class="nav" data-v="resultados"><span class="ic">▲</span>Resultados</button><button class="nav" data-v="equipe"><span class="ic">☺</span>Equipe e quadros</button>`:''}
+ ${d?`<button class="nav" data-v="leads"><span class="ic">↗</span>Leads</button><button class="nav" data-v="contratos"><span class="ic">✎</span>Contratos e gastos</button><button class="nav" data-v="freelas"><span class="ic">✦</span>Freelas</button><button class="nav" data-v="resultados"><span class="ic">▲</span>Resultados</button><button class="nav" data-v="equipe"><span class="ic">☺</span>Equipe</button>`:''}
  <div class="me">${av(ST.me)}<div style="min-width:0;flex:1"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nome(ST.me))}</div><div class="muted" style="font-size:12px">${d?'Dona':'Colaborador(a)'}</div></div><button class="btn o sm" id="out">Sair</button></div>
  </aside><main class="main" id="main"></main></div>`;
  $('#side').onclick=e=>{const b=e.target.closest('[data-v]');if(b){go(b.dataset.v);$('#side').classList.remove('open')}};
@@ -363,7 +363,7 @@ async function inicio(m){
  const base=isDona()?ts:mine;
  const late=base.filter(t=>t.data&&t.data<h),tod=base.filter(t=>t.data===h),rev=ts.filter(t=>t.status==='revisao'&&(isDona()||t.responsavel===ST.me.id||t.criado_por===ST.me.id));
  const ms=await q(SB.from('mensagens').select('*').contains('mencoes',[ST.me.id]).order('criado_em',{ascending:false}).limit(6));
- let leadsH='';if(isDona()){const ls=await q(SB.from('leads').select('etapa'));const ab=ls.filter(l=>!['fechado','perdido'].includes(l.etapa)).length;leadsH=`<div class="card stat g"><div class="n">${ab}</div><div class="t">leads em aberto</div></div>`}
+ let leadsH='';if(isDona()){const ls=await q(SB.from('leads').select('*'));const ab=ls.filter(l=>!l.descartado&&!['fechado','perdido'].includes(l.etapa)).length;leadsH=`<div class="card stat g"><div class="n">${ab}</div><div class="t">leads em aberto</div></div>`}
  let rh=[];try{const r=await SB.from('reunioes').select('*').eq('data',h).neq('status','cancelada').order('hora',{nullsFirst:true});rh=(r.data||[]).filter(x=>isDona()||x.participantes.includes(ST.me.id)||x.criado_por===ST.me.id)}catch(e){}
  const hr=new Date().getHours();
  m.innerHTML=head(`${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}, ${esc(nome(ST.me).split(' ')[0])}`,`<button class="btn" id="nt">+ Nova tarefa</button>`)+
@@ -486,43 +486,95 @@ function reuniaoModal(x,rl){const novo=!x;x=x||{titulo:'',data:hoje(),hora:'',du
 const FST=[['orcamento','Orçamento'],['andamento','Em andamento'],['entregue','Entregue'],['cancelado','Cancelado']];
 const FPG=[['pendente','A receber'],['parcial','Pago em parte'],['pago','Pago']];
 const FTIPOS=['Design','Social media','Vídeo e edição','Evento','Portfólio','Podcast','Tráfego pago','Site','Fotografia','Consultoria','Outro'];
+const FBASE=[['inicio','Data de início'],['prazo','Prazo de entrega'],['entregue_em','Data da entrega'],['pago_em','Data do pagamento']];
+const FF0=()=>({st:'abertos',q:'',cli:'',tipo:'',pag:'',base:'inicio',per:'',de:'',ate:''});
+let FF=FF0(),HAS_CUSTO=true;
+const fnorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const fcli=f=>(C(f.cliente_id)?.nome||f.cliente||'').trim();
+const frec=f=>f.pagamento==='pago'&&f.valor_pago==null?Number(f.valor)||0:Number(f.valor_pago)||0;
+const fdt=(f,b)=>f[b]||(b==='inicio'?(f.criado_em||'').slice(0,10):'');
+const fmes=k=>{const[y,m]=k.split('-');return new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
 async function freelasView(m,filtro){
  let fs=[],err=false;try{const r=await SB.from('freelas').select('*').order('prazo',{ascending:true,nullsFirst:false});if(r.error)throw r.error;fs=r.data}catch(e){err=true}
+ if(fs.length)HAS_CUSTO='custo' in fs[0];else if(!err)HAS_CUSTO=!(await SB.from('freelas').select('custo').limit(1)).error;
+ if(filtro)FF.st=filtro;
  const h=hoje(),ano=h.slice(0,4),mes=h.slice(0,7);
  const st=Object.fromEntries(FST),pg=Object.fromEntries(FPG);
+ const R$=v=>money(v)||'R$ 0,00',soma=(l,fn)=>l.reduce((a,f)=>a+fn(f),0);
  const ativos=fs.filter(f=>f.status==='andamento');
- const receber=fs.filter(f=>f.status!=='cancelado'&&f.pagamento!=='pago').reduce((a,f)=>a+Math.max(0,(Number(f.valor)||0)-(Number(f.valor_pago)||0)),0);
- const recMes=fs.filter(f=>(f.pago_em||'').startsWith(mes)).reduce((a,f)=>a+(Number(f.valor_pago)||0),0);
- const recAno=fs.filter(f=>(f.pago_em||'').startsWith(ano)).reduce((a,f)=>a+(Number(f.valor_pago)||0),0);
+ const receber=soma(fs.filter(f=>f.status!=='cancelado'&&f.pagamento!=='pago'),f=>Math.max(0,(Number(f.valor)||0)-frec(f)));
+ const recMes=soma(fs.filter(f=>(f.pago_em||'').startsWith(mes)),frec);
+ const recAno=soma(fs.filter(f=>(f.pago_em||'').startsWith(ano)),frec);
  const atrasados=ativos.filter(f=>f.prazo&&f.prazo<h).length;
- const fil=filtro||'abertos';
- const lista=fs.filter(f=>fil==='todos'?true:fil==='abertos'?['orcamento','andamento'].includes(f.status):f.status===fil);
  const cor={orcamento:'var(--b)',andamento:'var(--gd)',entregue:'#888',cancelado:'var(--r)'};
  const wa=t=>{const d=String(t||'').replace(/\D/g,'');return d.length>=10?'https://wa.me/'+(d.length<=11?'55'+d:d):''};
+ const clis=new Map();fs.forEach(f=>{const n=fcli(f),k=fnorm(n);if(!k)return;const o=clis.get(k)||{n,c:0};o.c++;clis.set(k,o)});
+ const tipos=new Map();fs.forEach(f=>{const k=fnorm(f.tipo);if(k&&!tipos.has(k))tipos.set(k,f.tipo.trim())});
+ if(FF.cli&&!clis.has(FF.cli))FF.cli='';if(FF.tipo&&!tipos.has(FF.tipo))FF.tipo='';
+ const porNome=(a,b)=>a[1].localeCompare(b[1],'pt-BR');
  m.innerHTML=head('Freelas','<button class="btn" id="nf">+ Novo freela</button>')+
   '<p class="muted" style="margin:-6px 0 16px">Trabalhos pontuais, fora dos contratos mensais: o que é, pra quem, quanto e até quando.</p>'+
   (err?'<div class="empty">A tabela de freelas ainda não foi criada no banco. Avisa o Claude.</div>':
-  `<div class="cards" style="margin-bottom:18px"><div class="card stat b"><div class="n">${ativos.length}</div><div class="t">em andamento${atrasados?` · <b style="color:var(--r)">${atrasados} atrasado${atrasados>1?'s':''}</b>`:''}</div></div><div class="card stat"><div class="n" style="color:${receber?'var(--r)':'inherit'}">${money(receber)||'R$ 0,00'}</div><div class="t">a receber</div></div><div class="card stat g"><div class="n">${money(recMes)||'R$ 0,00'}</div><div class="t">recebido este mês</div></div><div class="card stat"><div class="n">${money(recAno)||'R$ 0,00'}</div><div class="t">recebido em ${ano}</div></div></div>`+
-  `<div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap">${[['abertos','Abertos'],...FST,['todos','Todos']].map(([k,t])=>`<button class="btn ${k===fil?'':'o'} sm" data-fil="${k}">${t} <span style="opacity:.6">${k==='todos'?fs.length:k==='abertos'?fs.filter(f=>['orcamento','andamento'].includes(f.status)).length:fs.filter(f=>f.status===k).length}</span></button>`).join('')}</div>`+
-  (lista.length?`<div class="tw"><table class="tbl"><thead><tr><th>Trabalho</th><th>Cliente</th><th>Contato</th><th>Valor</th><th>Prazo / entrega</th><th>Status</th></tr></thead><tbody>${lista.map(f=>{const late=f.status==='andamento'&&f.prazo&&f.prazo<h;const w=wa(f.contato_tel);return `<tr class="cl" data-f="${f.id}"><td><b>${esc(f.titulo)}</b>${f.tipo?` <span class="chip">${esc(f.tipo)}</span>`:''}${f.descricao?`<div class="muted" style="font-size:13px">${esc(f.descricao.slice(0,90))}${f.descricao.length>90?'…':''}</div>`:''}</td><td>${esc(f.cliente||C(f.cliente_id)?.nome||'—')}</td><td>${esc(f.contato_nome||'')}${w?`<div><a href="${w}" target="_blank" rel="noopener" data-stop style="font-size:13px">WhatsApp</a></div>`:f.contato_tel?`<div class="muted" style="font-size:13px">${esc(f.contato_tel)}</div>`:''}</td><td>${money(f.valor)}<div style="font-size:12px;margin-top:2px"><span class="chip" style="${f.pagamento==='pago'?'background:var(--gd);color:#fff':f.pagamento==='parcial'?'':'color:var(--r)'}">${pg[f.pagamento]||''}</span></div></td><td style="${late?'color:var(--r);font-weight:700':''}">${f.prazo?fdate(f.prazo):'—'}${late?'<div style="font-size:12px">atrasado</div>':''}${f.entregue_em?`<div class="muted" style="font-size:12px;font-weight:400">entregue ${fdate(f.entregue_em)}</div>`:''}</td><td><span class="chip" style="border-left:3px solid ${cor[f.status]}">${st[f.status]||f.status}</span></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nenhum freela aqui. Clica em + Novo freela.</div>'));
- const rl=()=>render('freelas'+(fil!=='abertos'?':'+fil:''));
+  `<div class="cards" style="margin-bottom:18px"><div class="card stat b"><div class="n">${ativos.length}</div><div class="t">em andamento${atrasados?` · <b>${atrasados} atrasado${atrasados>1?'s':''}</b>`:''}</div></div><div class="card stat"><div class="n" style="color:${receber?'var(--r)':'inherit'}">${R$(receber)}</div><div class="t">a receber</div></div><div class="card stat g"><div class="n">${R$(recMes)}</div><div class="t">recebido este mês</div></div><div class="card stat"><div class="n">${R$(recAno)}</div><div class="t">recebido em ${ano}</div></div></div>
+  <div class="card" style="margin-bottom:14px"><div id="ffs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px">
+  ${fl('Buscar',inp('q',FF.q,'search','placeholder="Trabalho, cliente, contato…"'))}
+  ${fl('Cliente',sel('cli',[['','Todos'],...[...clis].map(([k,o])=>[k,`${o.n} (${o.c})`]).sort(porNome)],FF.cli))}
+  ${fl('Tipo',sel('tipo',[['','Todos'],...[...tipos].sort(porNome)],FF.tipo))}
+  ${fl('Pagamento',sel('pag',[['','Todos'],...FPG],FF.pag))}
+  ${fl('Qual data olhar',sel('base',FBASE,FF.base))}
+  <label class="f"><span>Período</span><select class="in" name="per"></select></label>
+  <label class="f" data-dt><span>De</span><input class="in" type="date" name="de" value="${esc(FF.de)}"></label>
+  <label class="f" data-dt><span>Até</span><input class="in" type="date" name="ate" value="${esc(FF.ate)}"></label></div>
+  <div class="row" id="fst" style="gap:8px;flex-wrap:wrap"></div></div><div id="fres"></div>`);
+ const rl=()=>render('freelas');
  $('#nf').onclick=()=>freelaModal(null,rl);
- m.querySelectorAll('[data-fil]').forEach(b=>b.onclick=()=>go('freelas'+(b.dataset.fil==='abertos'?'':':'+b.dataset.fil)));
- m.querySelectorAll('[data-stop]').forEach(a=>a.onclick=e=>e.stopPropagation());
- m.querySelectorAll('[data-f]').forEach(r=>r.onclick=()=>freelaModal(fs.find(f=>f.id===r.dataset.f),rl));}
+ if(err)return;
+ const box=m.querySelector('#ffs'),res=m.querySelector('#fres'),stb=m.querySelector('#fst'),E=n=>box.querySelector(`[name=${n}]`);
+ const periodos=()=>{const ds=fs.map(f=>fdt(f,FF.base)).filter(Boolean),ms=new Set([mes,...ds.map(d=>d.slice(0,7))]),as=new Set([ano,...ds.map(d=>d.slice(0,4))]);
+  if(FF.per.length===7)ms.add(FF.per);if(/^\d{4}$/.test(FF.per))as.add(FF.per);const inv=s=>[...s].sort().reverse();
+  E('per').innerHTML=[['','Qualquer data'],['custom','Escolher datas…'],...inv(ms).map(x=>[x,fmes(x)]),...inv(as).map(x=>[x,'Ano de '+x])].map(([k,t])=>`<option value="${k}"${k===FF.per?' selected':''}>${esc(t)}</option>`).join('');
+  box.querySelectorAll('[data-dt]').forEach(x=>x.style.display=FF.per==='custom'?'':'none')};
+ const temFiltro=()=>!!(FF.q||FF.cli||FF.tipo||FF.pag||FF.per);
+ const passa=f=>{if(FF.cli&&fnorm(fcli(f))!==FF.cli)return false;if(FF.tipo&&fnorm(f.tipo)!==FF.tipo)return false;if(FF.pag&&f.pagamento!==FF.pag)return false;
+  if(FF.q){const t=fnorm([f.titulo,f.descricao,fcli(f),f.cliente,f.contato_nome,f.tipo,f.notas].join(' '));if(!fnorm(FF.q).split(/\s+/).every(p=>t.includes(p)))return false}
+  if(FF.per==='custom'){if(FF.de||FF.ate){const d=fdt(f,FF.base);if(!d||(FF.de&&d<FF.de)||(FF.ate&&d>FF.ate))return false}}
+  else if(FF.per&&!fdt(f,FF.base).startsWith(FF.per))return false;
+  return true};
+ const noSt=(f,k)=>k==='todos'?true:k==='abertos'?['orcamento','andamento'].includes(f.status):f.status===k;
+ function draw(){
+  const base=fs.filter(passa),lista=base.filter(f=>noSt(f,FF.st));
+  if(FF.base==='pago_em'&&FF.per)lista.sort((a,b)=>(b.pago_em||'').localeCompare(a.pago_em||''));
+  stb.innerHTML=[['abertos','Abertos'],...FST,['todos','Todos']].map(([k,t])=>`<button class="btn ${k===FF.st?'':'o'} sm" data-fil="${k}">${t} <span style="opacity:.6">${base.filter(f=>noSt(f,k)).length}</span></button>`).join('')+(temFiltro()?'<button class="btn o sm" data-limpa style="margin-left:auto">Limpar filtros</button>':'');
+  const feitos=lista.filter(f=>['andamento','entregue'].includes(f.status)),orc=lista.filter(f=>f.status==='orcamento').length,canc=lista.filter(f=>f.status==='cancelado').length;
+  const fat=soma(feitos,f=>Number(f.valor)||0),rec=soma(feitos,frec),cus=soma(feitos,f=>Number(f.custo)||0);
+  const caixa=(n,t,c)=>`<div><div style="font-size:22px;font-weight:800;letter-spacing:-.03em${c?';color:'+c:''}">${n}</div><div class="muted" style="font-size:13px;font-weight:600">${t}</div></div>`;
+  const fora=[orc&&`${orc} em orçamento`,canc&&`${canc} cancelado${canc>1?'s':''}`].filter(Boolean).join(' e ');
+  const g=new Map();feitos.forEach(f=>{const n=fcli(f)||'Sem cliente',k=fnorm(fcli(f));const o=g.get(k)||{k,n,c:0,v:0,r:0,x:0,u:''};o.c++;o.v+=Number(f.valor)||0;o.r+=frec(f);o.x+=Number(f.custo)||0;const d=fdt(f,'inicio');if(d>o.u)o.u=d;g.set(k,o)});
+  const cl=[...g.values()].sort((a,b)=>b.v-a.v||b.c-a.c);
+  res.innerHTML=`<div class="card" id="fsum" style="margin-bottom:14px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px">${caixa(feitos.length,feitos.length===1?'trabalho':'trabalhos')}${caixa(R$(fat),'faturado (combinado)')}${caixa(R$(rec),'já recebido')}${HAS_CUSTO?caixa(R$(cus),'de custo',cus?'var(--r)':'')+caixa(R$(fat-cus),'sobra (faturado − custo)',fat-cus<0?'var(--r)':''):''}</div>${fora?`<div class="muted" style="font-size:13px;margin-top:10px">Fora da soma: ${fora}.</div>`:''}</div>`+
+  (lista.length?`<div class="tw"><table class="tbl"><thead><tr><th>Trabalho</th><th>Cliente</th><th>Contato</th><th>Valor</th><th>Pagamento</th><th>Prazo / entrega</th><th>Status</th></tr></thead><tbody>${lista.map(f=>{const late=f.status==='andamento'&&f.prazo&&f.prazo<h;const w=wa(f.contato_tel);return `<tr class="cl" data-f="${f.id}"><td><b>${esc(f.titulo)}</b>${f.tipo?` <span class="chip">${esc(f.tipo)}</span>`:''}${f.descricao?`<div class="muted" style="font-size:13px">${esc(f.descricao.slice(0,90))}${f.descricao.length>90?'…':''}</div>`:''}</td><td>${esc(fcli(f)||'—')}</td><td>${esc(f.contato_nome||'')}${w?`<div><a href="${w}" target="_blank" rel="noopener" data-stop style="font-size:13px">WhatsApp</a></div>`:f.contato_tel?`<div class="muted" style="font-size:13px">${esc(f.contato_tel)}</div>`:''}</td><td>${money(f.valor)}${Number(f.custo)?`<div style="font-size:12px;color:var(--r)">custo ${money(f.custo)}</div>`:''}</td><td><span class="chip" style="${f.pagamento==='pago'?'background:var(--gd);color:#fff':f.pagamento==='parcial'?'':'color:var(--r)'}">${pg[f.pagamento]||''}</span>${f.pago_em?`<div class="muted" style="font-size:13px;margin-top:3px">em ${fdate(f.pago_em)}</div>`:f.pagamento!=='pendente'?'<div class="muted" style="font-size:12px;margin-top:3px">sem data</div>':''}</td><td style="${late?'color:var(--r);font-weight:700':''}">${f.prazo?fdate(f.prazo):'—'}${late?'<div style="font-size:12px">atrasado</div>':''}${f.entregue_em?`<div class="muted" style="font-size:12px;font-weight:400">entregue ${fdate(f.entregue_em)}</div>`:''}</td><td><span class="chip" style="border-left:3px solid ${cor[f.status]}">${st[f.status]||f.status}</span></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${fs.length?'Nenhum freela com esses filtros.':'Nenhum freela aqui. Clica em + Novo freela.'}</div>`)+
+  (cl.length?`<div class="sec">Por cliente</div><p class="muted" style="margin:0 0 12px">Conta só o que está filtrado acima. Clica num cliente pra ver só os trabalhos dele.</p><div class="tw"><table class="tbl" id="fcl"><thead><tr><th>Cliente</th><th>Trabalhos</th><th>Faturado</th><th>Recebido</th>${HAS_CUSTO?'<th>Custo</th><th>Sobra</th>':''}<th>Último início</th></tr></thead><tbody>${cl.map(o=>`<tr class="${o.k?'cl':''}"${o.k?` data-cli="${esc(o.k)}"`:''}><td><b>${esc(o.n)}</b></td><td>${o.c}</td><td>${R$(o.v)}</td><td>${R$(o.r)}</td>${HAS_CUSTO?`<td>${o.x?R$(o.x):'—'}</td><td style="${o.v-o.x<0?'color:var(--r);font-weight:700':''}">${R$(o.v-o.x)}</td>`:''}<td>${fdate(o.u)}</td></tr>`).join('')}</tbody></table></div>`:'');}
+ /* ao filtrar a partir de "Abertos", mostra todos os status: senão os entregues ficariam de fora da conta */
+ const muda=()=>{if(temFiltro()&&FF.st==='abertos')FF.st='todos';draw()};
+ box.addEventListener('input',e=>{const n=e.target.name;if(!(n in FF))return;FF[n]=e.target.value;if(n==='per'||n==='base')periodos();muda()});
+ stb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('limpa' in b.dataset){FF=FF0();['q','cli','tipo','pag','base','de','ate'].forEach(n=>E(n).value=FF[n]);periodos()}else FF.st=b.dataset.fil;draw()});
+ res.addEventListener('click',e=>{if(e.target.closest('[data-stop]'))return;const r=e.target.closest('[data-f]');if(r){freelaModal(fs.find(f=>f.id===r.dataset.f),rl);return}
+  const c=e.target.closest('[data-cli]');if(c){FF.cli=c.dataset.cli;E('cli').value=FF.cli;muda();box.scrollIntoView({block:'center'})}});
+ periodos();draw();}
 function freelaModal(f,rl){const novo=!f;f=f||{titulo:'',tipo:'',descricao:'',cliente:'',cliente_id:'',contato_nome:'',contato_tel:'',contato_email:'',origem:'',valor:'',valor_pago:'',pagamento:'pendente',forma_pagamento:'',pago_em:'',inicio:hoje(),prazo:'',entregue_em:'',status:'orcamento',responsavel:ST.me.id,link:'',notas:''};
  const{ov}=modal(novo?'Novo freela':f.titulo,
   fl('Trabalho',inp('titulo',f.titulo,'text','required placeholder="Ex.: Identidade visual da padaria, edição de 4 Reels"'))+
   `<div class="g2">${fl('Tipo',inp('tipo',f.tipo,'text','list="ftipos" placeholder="Design, vídeo, evento…"'))}${fl('Status',sel('status',FST,f.status))}</div>`+
   fl('Descrição / escopo',txa('descricao',f.descricao,'style="min-height:80px" placeholder="O que foi combinado: entregas, quantidade, formatos, revisões…"'))+
   `<div class="sec" style="margin:14px 0 6px">Cliente e contato</div><div class="g2">${fl('Cliente',inp('cliente',f.cliente,'text','placeholder="Nome da pessoa ou empresa"'))}${fl('Ou cliente já cadastrado',sel('cliente_id',optClientes('— nenhum —'),f.cliente_id||''))}${fl('Nome do contato',inp('contato_nome',f.contato_nome,'text'))}${fl('WhatsApp / telefone',inp('contato_tel',f.contato_tel,'tel','placeholder="(22) 99999-9999"'))}${fl('E-mail',inp('contato_email',f.contato_email,'email'))}${fl('Como chegou',inp('origem',f.origem,'text','list="forig" placeholder="Indicação, Instagram, Facebook…"'))}</div>`+
-  `<div class="sec" style="margin:14px 0 6px">Prazo e dinheiro</div><div class="g2">${fl('Início',inp('inicio',f.inicio,'date'))}${fl('Prazo de entrega',inp('prazo',f.prazo,'date'))}${fl('Entregue em',inp('entregue_em',f.entregue_em||'','date'))}${fl('Feito?',sel('feito',[['nao','Ainda não'],['sim','Sim, entregue']],f.status==='entregue'?'sim':'nao'))}${fl('Valor combinado (R$)',inp('valor',f.valor,'number','step="0.01" min="0"'))}${fl('Já recebido (R$)',inp('valor_pago',f.valor_pago,'number','step="0.01" min="0"'))}${fl('Pagamento',sel('pagamento',FPG,f.pagamento))}${fl('Recebido em',inp('pago_em',f.pago_em,'date'))}${fl('Forma de pagamento',inp('forma_pagamento',f.forma_pagamento,'text','list="fforma" placeholder="Pix, cartão, 50% + 50%…"'))}${fl('Quem faz',sel('responsavel',[['','—'],...ST.perfis.map(p=>[p.id,nome(p)])],f.responsavel||''))}</div>`+
+  `<div class="sec" style="margin:14px 0 6px">Prazo e dinheiro</div><div class="g2">${fl('Início',inp('inicio',f.inicio,'date'))}${fl('Prazo de entrega',inp('prazo',f.prazo,'date'))}${fl('Entregue em',inp('entregue_em',f.entregue_em||'','date'))}${fl('Feito?',sel('feito',[['nao','Ainda não'],['sim','Sim, entregue']],f.status==='entregue'?'sim':'nao'))}${fl('Valor combinado (R$)',inp('valor',f.valor,'number','step="0.01" min="0"'))}${fl('Já recebido (R$)',inp('valor_pago',f.valor_pago,'number','step="0.01" min="0"'))}${fl('Pagamento',sel('pagamento',FPG,f.pagamento))}${fl('Data do pagamento',inp('pago_em',f.pago_em,'date'))}${fl('Forma de pagamento',inp('forma_pagamento',f.forma_pagamento,'text','list="fforma" placeholder="Pix, cartão, 50% + 50%…"'))}${fl('Quem faz',sel('responsavel',[['','—'],...ST.perfis.map(p=>[p.id,nome(p)])],f.responsavel||''))}${HAS_CUSTO?fl('Custo que você teve (R$)',inp('custo',f.custo,'number','step="0.01" min="0" placeholder="Vazio = sem custo"'))+fl('Custo com o quê',inp('custo_desc',f.custo_desc,'text','placeholder="Ex.: impressão, editor, banco de imagem"')):''}</div>`+
   fl('O trabalho (arquivos, artes, vídeos, orçamento)',`<div class="mg" id="fg"></div><input type="file" id="ff" multiple accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt" style="margin-top:8px"><div class="muted" style="font-size:13px;margin-top:4px">Os arquivos sobem quando você clicar em Salvar. Arquivo muito grande (vídeo longo)? Coloca o link abaixo.</div>`)+fl('Link (pasta, arquivos, entrega)',inp('link',f.link,'url','placeholder="https://drive.google.com/…"'))+
   fl('Anotações',txa('notas',f.notas,'style="min-height:70px"'))+
   `<datalist id="ftipos">${FTIPOS.map(t=>`<option>${t}</option>`).join('')}</datalist><datalist id="forig"><option>Indicação</option><option>Instagram</option><option>Facebook</option><option>WhatsApp</option><option>Google</option><option>Cliente antigo</option></datalist><datalist id="fforma"><option>Pix</option><option>Transferência</option><option>Cartão</option><option>Boleto</option><option>50% antes + 50% na entrega</option></datalist>`,
  {onSave:async(x,form)=>{const vp=x.valor_pago===''?null:Number(x.valor_pago),v=x.valor===''?null:Number(x.valor);if(x.feito==='sim'&&x.status!=='cancelado')x.status='entregue';if(x.status==='entregue'&&!x.entregue_em)x.entregue_em=hoje();
    let pag=x.pagamento;if(v&&vp!=null){if(vp>=v)pag='pago';else if(vp>0&&pag==='pendente')pag='parcial'}
-   const row={titulo:x.titulo.trim(),tipo:x.tipo.trim(),descricao:x.descricao,cliente:x.cliente.trim(),cliente_id:nul(x.cliente_id),contato_nome:x.contato_nome.trim(),contato_tel:x.contato_tel.trim(),contato_email:x.contato_email.trim(),origem:x.origem.trim(),valor:v,valor_pago:vp,pagamento:pag,forma_pagamento:x.forma_pagamento.trim(),pago_em:nul(x.pago_em)||(pag==='pago'&&f.pagamento!=='pago'?hoje():null),inicio:nul(x.inicio),prazo:nul(x.prazo),entregue_em:nul(x.entregue_em),status:x.status,responsavel:nul(x.responsavel),link:x.link.trim(),notas:x.notas};
+   const row={titulo:x.titulo.trim(),tipo:x.tipo.trim(),descricao:x.descricao,cliente:x.cliente.trim(),cliente_id:nul(x.cliente_id),contato_nome:x.contato_nome.trim(),contato_tel:x.contato_tel.trim(),contato_email:x.contato_email.trim(),origem:x.origem.trim(),valor:v,valor_pago:vp,pagamento:pag,forma_pagamento:x.forma_pagamento.trim(),pago_em:nul(x.pago_em)||(pag!=='pendente'&&f.pagamento!==pag?hoje():null),inicio:nul(x.inicio),prazo:nul(x.prazo),entregue_em:nul(x.entregue_em),status:x.status,responsavel:nul(x.responsavel),link:x.link.trim(),notas:x.notas};
+   if(HAS_CUSTO){row.custo=x.custo===''?null:Number(x.custo);row.custo_desc=x.custo_desc.trim()}
    let id=f.id;if(novo)id=(await q(SB.from('freelas').insert(row).select('id').single())).id;else await q(SB.from('freelas').update(row).eq('id',f.id));
    for(const file of form.querySelector('#ff').files)await upPre('freelas',id,file);toast('Salvo');rl()},
   onDel:novo?null:async()=>{const fs=await listPre('freelas',f.id);await q(SB.from('freelas').delete().eq('id',f.id));if(fs.length)await SB.storage.from('midia').remove(fs.map(x=>x.path));rl()},
@@ -549,16 +601,41 @@ function clienteModal(c){const novo=!c;c=c||{nome:'',contato:'',telefone:'',emai
   onDel:novo?null:async()=>{await q(SB.from('clientes').delete().eq('id',c.id));await loadBase();render('clientes')}});}
 
 /* ================= LEADS ================= */
+let HAS_MSG=true,HAS_DESC=true,LTAB='leads';
+const foneBR=t=>{const d=String(t||'').replace(/\D/g,'');return d.length<10?'':d.length<=11?'55'+d:d};
+const waLead=(l,msg)=>{const d=foneBR(l.telefone);return d?`https://wa.me/${d}${msg?'?text='+encodeURIComponent(msg):''}`:''};
+const foneFixo=t=>/^55\d{2}[2-5]\d{7}$/.test(foneBR(t));
+const igLead=l=>{const u=String(l.instagram||'').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i,'').replace(/^@/,'').split(/[/?\s]/)[0];return /^[\w.]+$/.test(u)?'https://ig.me/m/'+u:''};
+/* primeira mensagem, de acordo com de onde veio o lead */
+function msgLead(l){const o=(l.origem||'').trim(),k=o.toLowerCase(),sv=(l.servico||'').trim(),site='somosescolta.com.br';
+ const faz=sv?`A gente cuida disso (${sv.toLowerCase()})`:'A gente cuida de redes sociais, design e vídeo';
+ const oi='Oi, tudo bem? Aqui é a Gio, da escolta*. ',fim=`No site dá pra ver melhor o nosso trabalho: ${site}. Posso te contar em 5 minutos como funcionaria?`;
+ if(/vaga|indeed|glassdoor|emprego|linkedin|infojobs|catho/.test(k)){const onde=(o.match(/\(([^)]+)\)/)||[])[1]||(/^vaga$/i.test(o)?'':o);return `${oi}Vi que vocês anunciaram uma vaga${onde?' no '+onde:''} e quero apresentar o nosso trabalho. ${faz} com um time inteiro, e você fala com uma pessoa só, sem precisar montar equipe. ${fim}`}
+ if(/workana|99freelas|freelancer/.test(k))return `Oi, tudo bem? Aqui é a Gio, da escolta*. Vi o seu pedido aqui e é o tipo de trabalho que a gente faz no dia a dia. ${faz}, com você falando com uma pessoa só do começo ao fim. Me conta qual é o prazo e o que não pode faltar? Assim já te mando uma proposta certinha.`;
+ if(/facebook/.test(k))return `${oi}Vi no Facebook o seu post procurando ajuda${sv?' com '+sv.toLowerCase():''} e quero apresentar o nosso trabalho. ${fim}`;
+ if(/prospec/.test(k))return `${oi}Conheci a marca de vocês e fiquei com vontade de apresentar o nosso trabalho. ${faz}, e você fala com uma pessoa só. ${fim}`;
+ if(/indica/.test(k))return `${oi}Me passaram o seu contato e quero apresentar o nosso trabalho. ${faz}, e você fala com uma pessoa só. ${fim}`;
+ const nm=(l.nome||'').trim().split(' ')[0]||'';return `Oi, ${nm}! Aqui é a Gio, da escolta*. Vi que você se interessou pelo nosso trabalho${sv?' de '+sv.toLowerCase():''}. Me conta um pouco da sua marca e do que você precisa agora?`}
+async function descartaLead(id,sim){await q(SB.from('leads').update({descartado:sim}).eq('id',id));toast(sim?'Foi pra aba Não quero':'Voltou pros leads')}
+async function copiaTxt(t){try{await navigator.clipboard.writeText(t);toast('Mensagem copiada')}catch(e){toast('Não deu pra copiar',true)}}
 async function leadsView(m){
- const ls=await q(SB.from('leads').select('*').order('atualizado_em',{ascending:false}));
+ const todos=await q(SB.from('leads').select('*').order('atualizado_em',{ascending:false}));
+ HAS_MSG=!todos.length||('mensagem' in todos[0]);HAS_DESC=!todos.length||('descartado' in todos[0]);
+ const ls=todos.filter(l=>!l.descartado),fora=todos.filter(l=>l.descartado);
+ const abas=HAS_DESC?`<div class="row" style="gap:8px;margin-bottom:16px"><button class="btn ${LTAB==='fora'?'o':''} sm" data-lt="leads">Leads <span style="opacity:.6">${ls.length}</span></button><button class="btn ${LTAB==='fora'?'':'o'} sm" data-lt="fora">Não quero <span style="opacity:.6">${fora.length}</span></button></div>`:'';
+ const ligaAbas=()=>m.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{LTAB=b.dataset.lt;render('leads')});
+ if(HAS_DESC&&LTAB==='fora'){m.innerHTML=head('Leads')+abas+'<p class="muted" style="margin:0 0 14px">Quem você não quis atender. Não entra nas contas nem nos follow-ups, e dá pra trazer de volta quando quiser.</p>'+
+  (fora.length?`<div class="tw"><table class="tbl"><thead><tr><th>Lead</th><th>Origem</th><th>Serviço</th><th></th></tr></thead><tbody>${fora.map(l=>`<tr class="cl" data-fl="${l.id}"><td><b>${esc(l.nome)}</b><div class="muted" style="font-size:13px">${esc([l.empresa,l.cidade].filter(Boolean).join(' · '))}</div></td><td>${l.origem?`<span class="chip">${esc(l.origem)}</span>`:''}</td><td>${esc(l.servico||'')}</td><td><button class="btn o sm" data-volta="${l.id}">Voltar pros leads</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ninguém aqui. Quando não quiser um lead, abre ele e clica em “Não quero esse cliente”.</div>');
+  ligaAbas();m.querySelectorAll('[data-volta]').forEach(b=>b.onclick=async e=>{e.stopPropagation();await descartaLead(b.dataset.volta,false);render('leads')});
+  m.querySelectorAll('[data-fl]').forEach(r=>r.onclick=()=>leadModal(fora.find(l=>l.id===r.dataset.fl),()=>render('leads')));return}
  const{data:lf}=await SB.storage.from('midia').list('leads',{limit:1000});const temAnx=new Set((lf||[]).map(x=>x.name));
  const fe=ls.filter(l=>l.etapa==='fechado').length,pe=ls.filter(l=>l.etapa==='perdido').length,tx=fe+pe?Math.round(fe/(fe+pe)*100):0;
- m.innerHTML=head('Leads','<button class="btn" id="nl">+ Novo lead</button>')+
+ m.innerHTML=head('Leads','<button class="btn" id="nl">+ Novo lead</button>')+abas+
  `<div class="cards" style="margin-bottom:18px"><div class="card stat"><div class="n">${ls.length}</div><div class="t">leads no total</div></div><div class="card stat g"><div class="n">${fe}</div><div class="t">fecharam</div></div><div class="card stat"><div class="n">${tx}%</div><div class="t">taxa de fechamento</div></div></div>
  <div id="lfu"></div>
  <div class="filters"><input class="in" id="ls" placeholder="Buscar nome, empresa, cidade…" style="min-width:240px"></div>
- <div class="board" id="lb">${ETAPAS.map(([k,t])=>{const L=ls.filter(l=>l.etapa===k);return `<div class="col" data-e="${k}"><h3>${t} <small>${L.length}</small></h3>${L.map(l=>`<div class="tk ld" draggable="true" data-l="${l.id}" style="--c:${k==='fechado'?'var(--gd)':k==='perdido'?'var(--r)':'var(--b)'}" data-s="${esc((l.nome+' '+l.empresa+' '+l.cidade).toLowerCase())}"><div class="nm">${esc(l.nome)}</div><div class="co">${esc([l.empresa,l.cidade].filter(Boolean).join(' · '))}</div><div class="meta">${l.origem?`<span class="chip">${esc(l.origem)}</span>`:''}${l.valor?`<span class="chip">${money(l.valor)}</span>`:''}${temAnx.has(l.id)?'<span class="chip">📎 anexos</span>':''}</div>${l.motivo&&['fechado','perdido'].includes(k)?`<div class="muted" style="font-size:13px">“${esc(l.motivo.slice(0,90))}”</div>`:''}</div>`).join('')}<button class="add" data-add="${k}">+ Adicionar</button></div>`}).join('')}</div><div id="lpainel"></div>`;
- LS_CACHE=ls;followups(m.querySelector('#lfu'),ls);leadsPainel(m.querySelector('#lpainel'),ls,localStorage.getItem('esc_lp')||'90');
+ <div class="board" id="lb">${ETAPAS.map(([k,t])=>{const L=ls.filter(l=>l.etapa===k);return `<div class="col" data-e="${k}"><h3>${t} <small>${L.length}</small></h3>${L.map(l=>`<div class="tk ld" draggable="true" data-l="${l.id}" style="--c:${k==='fechado'?'var(--gd)':k==='perdido'?'var(--r)':'var(--b)'}" data-s="${esc((l.nome+' '+l.empresa+' '+l.cidade).toLowerCase())}"><div class="nm">${esc(l.nome)}</div><div class="co">${esc([l.empresa,l.cidade].filter(Boolean).join(' · '))}</div><div class="meta">${l.origem?`<span class="chip">${esc(l.origem)}</span>`:''}${l.valor?`<span class="chip">${money(l.valor)}</span>`:''}${temAnx.has(l.id)?'<span class="chip">📎 anexos</span>':''}${waLead(l,'')?'<span class="chip">💬 WhatsApp</span>':''}</div>${l.motivo&&['fechado','perdido'].includes(k)?`<div class="muted" style="font-size:13px">“${esc(l.motivo.slice(0,90))}”</div>`:''}</div>`).join('')}<button class="add" data-add="${k}">+ Adicionar</button></div>`}).join('')}</div><div id="lpainel"></div>`;
+ ligaAbas();LS_CACHE=ls;followups(m.querySelector('#lfu'),ls);leadsPainel(m.querySelector('#lpainel'),ls,localStorage.getItem('esc_lp')||'90');
  const rl=()=>render('leads');
  $('#nl').onclick=()=>leadModal(null,rl);
  m.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>leadModal(null,rl,b.dataset.add));
@@ -566,14 +643,19 @@ async function leadsView(m){
  $('#ls').oninput=e=>{const v=e.target.value.toLowerCase();m.querySelectorAll('[data-l]').forEach(c=>c.hidden=v&&!c.dataset.s.includes(v))};
  dnd(m,'.col','data-e',async(id,etapa)=>{const l=ls.find(x=>x.id===id);await q(SB.from('leads').update({etapa,atualizado_em:new Date().toISOString(),...(HAS_FU&&l.etapa!==etapa?{followups:0,ultimo_followup:null}:{})}).eq('id',id));if(['fechado','perdido'].includes(etapa)&&!l.motivo){leadModal({...l,etapa},rl,null,true)}else rl()});}
 function leadModal(l,rl,etapa,askWhy){const novo=!l;l=l||{nome:'',empresa:'',cidade:'',email:'',telefone:'',instagram:'',origem:'',servico:'',valor:'',etapa:etapa||'novo',motivo:'',notas:''};
- const {ov}=modal(novo?'Novo lead':l.nome,`<div class="g2">${fl('Nome',inp('nome',l.nome,'text','required'))}${fl('Empresa',inp('empresa',l.empresa))}${fl('Cidade / de onde é',inp('cidade',l.cidade))}${fl('Telefone / WhatsApp',inp('telefone',l.telefone,'tel'))}${fl('E-mail',inp('email',l.email,'email'))}${fl('Instagram',inp('instagram',l.instagram))}${fl('Como chegou (origem)',inp('origem',l.origem,'text','list="origens" placeholder="Indicação, Instagram, Facebook, Promp…"'))}${fl('Interesse / serviço',inp('servico',l.servico,'text','placeholder="Social media, site…"'))}${fl('Valor estimado (R$/mês)',inp('valor',l.valor,'number','step="0.01" min="0"'))}${fl('Etapa',sel('etapa',ETAPAS,l.etapa))}</div>`+
+ const auto=msgLead(l),{ov,close}=modal(novo?'Novo lead':l.nome,(HAS_MSG?`<div class="card" style="margin-bottom:14px;background:#fafaf7">${fl('Mensagem pronta pra mandar',txa('mensagem',l.mensagem||(!novo&&l.etapa==='novo'?auto:''),'style="min-height:130px" placeholder="Preenche a origem e clica em Sugerir mensagem"'))}<div class="row" id="mbt" style="gap:8px;flex-wrap:wrap"></div></div>`:'')+`<div class="g2">${fl('Nome',inp('nome',l.nome,'text','required'))}${fl('Empresa',inp('empresa',l.empresa))}${fl('Cidade / de onde é',inp('cidade',l.cidade))}${fl('Telefone / WhatsApp',inp('telefone',l.telefone,'tel'))}${fl('E-mail',inp('email',l.email,'email'))}${fl('Instagram',inp('instagram',l.instagram))}${fl('Como chegou (origem)',inp('origem',l.origem,'text','list="origens" placeholder="Indicação, Instagram, Facebook, Promp…"'))}${fl('Interesse / serviço',inp('servico',l.servico,'text','placeholder="Social media, site…"'))}${fl('Valor estimado (R$/mês)',inp('valor',l.valor,'number','step="0.01" min="0"'))}${fl('Etapa',sel('etapa',ETAPAS,l.etapa))}</div>`+
   `<datalist id="origens"><option>Indicação</option><option>Instagram</option><option>Anúncio</option><option>Site</option><option>WhatsApp</option><option>Evento</option><option>Facebook</option><option>Promp</option></datalist>`+
   fl('Orçamento, documentos e fotos',`<div class="mg" id="ag"></div><input type="file" id="af" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" style="margin-top:8px"><div class="muted" style="font-size:13px;margin-top:4px">Os arquivos escolhidos sobem quando você clicar em Salvar.</div>`)+`<div id="mcw">${fl('Motivo principal',sel('motivo_cat',[['','—'],...(l.etapa==='fechado'?MOT_FECH:MOT_PERDA).map(x=>[x,x])],l.motivo_cat||''))}</div>`+fl('Por que fechou ou não fechou? (detalhes)',txa('motivo',l.motivo,'placeholder="Ex.: achou caro, voltou depois, fechou pelo case da Preciarts…"'))+(HAS_FU?fl('O que faria essa pessoa fechar? (condição)',txa('condicao',l.condicao||'','style="min-height:60px" placeholder="Ex.: parcelar em 3x, começar só com social media, esperar março…"')):'')+fl('Anotações gerais',txa('notas',l.notas)),
- {onSave:async(f,form)=>{const row={nome:f.nome.trim(),empresa:f.empresa,cidade:f.cidade,email:f.email,telefone:f.telefone,instagram:f.instagram,origem:f.origem,servico:f.servico,valor:f.valor===''?null:Number(f.valor),etapa:f.etapa,motivo:f.motivo,notas:f.notas,atualizado_em:new Date().toISOString()};if(f.motivo_cat!==undefined&&HAS_MCAT)row.motivo_cat=f.motivo_cat||null;if(HAS_FU){if(f.condicao!==undefined)row.condicao=f.condicao;if(!novo&&l.etapa!==f.etapa){row.followups=0;row.ultimo_followup=null}}
+ {onSave:async(f,form)=>{const row={nome:f.nome.trim(),empresa:f.empresa,cidade:f.cidade,email:f.email,telefone:f.telefone,instagram:f.instagram,origem:f.origem,servico:f.servico,valor:f.valor===''?null:Number(f.valor),etapa:f.etapa,motivo:f.motivo,notas:f.notas,atualizado_em:new Date().toISOString()};if(f.mensagem!==undefined)row.mensagem=f.mensagem.trim()===auto?'':f.mensagem.trim();if(f.motivo_cat!==undefined&&HAS_MCAT)row.motivo_cat=f.motivo_cat||null;if(HAS_FU){if(f.condicao!==undefined)row.condicao=f.condicao;if(!novo&&l.etapa!==f.etapa){row.followups=0;row.ultimo_followup=null}}
    let id=l.id;if(novo)id=(await q(SB.from('leads').insert(row).select('id').single())).id;else await q(SB.from('leads').update(row).eq('id',l.id));
    for(const file of form.querySelector('#af').files)await upLead(id,file);toast('Salvo');rl()},
   onDel:novo?null:async()=>{const fs=await listLead(l.id);await q(SB.from('leads').delete().eq('id',l.id));if(fs.length)await SB.storage.from('midia').remove(fs.map(x=>x.path));rl()},
-  extra:!novo&&l.telefone?`<a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${esc(l.telefone.replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''});
+  extra:!novo&&HAS_DESC?`<button type="button" class="btn o" data-desc>${l.descartado?'Voltar pros leads':'Não quero esse cliente'}</button>`:''});
+ {const d=ov.querySelector('[data-desc]');if(d)d.onclick=async()=>{d.disabled=true;try{await descartaLead(l.id,!l.descartado);close();rl()}catch(e){d.disabled=false}}}
+ {const bt=ov.querySelector('#mbt'),V=n=>ov.querySelector(`[name=${n}]`);if(bt){const up=()=>{const x={telefone:V('telefone').value,instagram:V('instagram').value},t=V('mensagem').value.trim(),w=waLead(x,t),ig=igLead(x);
+   bt.innerHTML=(w?`<a class="btn g sm" target="_blank" rel="noopener" href="${esc(w)}">Abrir no WhatsApp</a>`:'')+(ig?`<a class="btn o sm" target="_blank" rel="noopener" data-ig href="${esc(ig)}">Copiar e abrir Direct</a>`:'')+'<button type="button" class="btn o sm" data-cpm>Copiar</button><button type="button" class="btn o sm" data-sug>Sugerir mensagem</button>'+(!w?'<span class="muted" style="font-size:13px">Sem WhatsApp cadastrado: preenche o telefone abaixo.</span>':foneFixo(x.telefone)?'<span class="muted" style="font-size:13px">É telefone fixo: pode não ter WhatsApp.</span>':'')};
+  up();['telefone','instagram','mensagem'].forEach(n=>V(n).addEventListener('input',up));
+  bt.addEventListener('click',e=>{if(e.target.closest('[data-sug]')){const t=V('mensagem');if(t.value.trim()&&!confirm('Trocar a mensagem atual pela sugestão?'))return;t.value=msgLead({nome:V('nome').value,origem:V('origem').value,servico:V('servico').value});up()}else if(e.target.closest('[data-cpm],[data-ig]'))copiaTxt(V('mensagem').value)})}}
  if(askWhy)setTimeout(()=>ov.querySelector('[name=motivo]').focus(),60);
  {const es=ov.querySelector('[name=etapa]'),mc=ov.querySelector('[name=motivo_cat]'),w=ov.querySelector('#mcw');const up=()=>{const e=es.value,list=e==='fechado'?MOT_FECH:MOT_PERDA,cur=mc.value;w.hidden=!['fechado','perdido'].includes(e)||!HAS_MCAT;mc.innerHTML=[['','—'],...list.map(x=>[x,x])].map(([v,t])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(t)}</option>`).join('')};es.addEventListener('change',up);up();}
  const g=ov.querySelector('#ag');
@@ -589,7 +671,7 @@ async function upLead(id,file){const nm=file.name.normalize('NFD').replace(/[\u0
 let HAS_FU=true;
 const CAD={novo:[0],contato:[2,3,5],reuniao:[1,3],proposta:[2,3,5,10],perdido:[30,60]};
 function fuMsg(l,n){const nm=(l.nome||'').trim().split(' ')[0]||'';const sv=l.servico?` de ${l.servico.toLowerCase()}`:'';
- const M={novo:[`Oi, ${nm}! Aqui é a Gio, da escolta*. Vi que você se interessou pelo nosso trabalho${sv}. Me conta um pouco da sua marca e do que você precisa agora?`],
+ const M={novo:[l.mensagem||msgLead(l)],
  contato:[`Oi, ${nm}! Passando pra saber se ficou alguma dúvida sobre como a escolta* trabalha. Quer marcar uma conversa rápida de 20 minutos essa semana?`,
   `${nm}, separei alguns trabalhos parecidos com o que você precisa: somosescolta.com.br. Faz sentido a gente conversar?`,
   `Oi, ${nm}! Não quero ficar te enchendo 😅 Se agora não for o momento, me fala que eu te procuro mais pra frente. Combinado?`],
@@ -609,9 +691,9 @@ function followups(el,ls){if(!el)return;HAS_FU=!ls.length||('followups' in ls[0]
  const items=ls.map(l=>({l,f:fuDue(l,now)})).filter(x=>x.f);const due=items.filter(x=>x.f.due).sort((a,b)=>b.f.late-a.f.late);
  const soon=items.filter(x=>!x.f.due&&x.f.need-x.f.d<=2);
  const nomeE=k=>ETAPAS.find(e=>e[0]===k)?.[1]||k;
- const wa=(l,msg)=>{const d=String(l.telefone||'').replace(/\D/g,'');return d.length>=10?`https://wa.me/${d.length<=11?'55'+d:d}?text=${encodeURIComponent(msg)}`:''};
- const card=({l,f})=>{const msg=fuMsg(l,f.n);const w=wa(l,msg);const why=l.etapa==='novo'?'Lead novo: responder hoje':l.etapa==='perdido'?(f.n===0?`Não fechou há ${f.d} dias: perguntar o motivo e a condição`:'Reabordagem'):`${nomeE(l.etapa)} há ${f.d} ${f.d===1?'dia':'dias'} · ${f.n+1}º follow-up${f.n+1===CAD[l.etapa].length&&l.etapa==='proposta'?' (último)':''}`;
-  return `<div class="fuc${f.due&&f.late>2?' late':''}"><div class="fuh"><b>${esc(l.nome)}</b>${l.empresa?`<span class="muted"> · ${esc(l.empresa)}</span>`:''}<div class="fuw">${esc(why)}</div></div><div class="fum" data-msg="${esc(msg)}">${esc(msg)}</div><div class="fua">${w?`<a class="btn g sm" target="_blank" rel="noopener" href="${w}">Abrir no WhatsApp</a>`:''}<button class="btn o sm" data-cp>Copiar</button>${HAS_FU?`<button class="btn sm" data-done="${l.id}">Mandei ✓</button>`:''}<button class="btn o sm" data-op="${l.id}">Abrir lead</button></div></div>`};
+ const wa=waLead;
+ const card=({l,f})=>{const msg=fuMsg(l,f.n);const w=wa(l,msg);const why=l.etapa==='novo'?(/vaga|workana|prospec|facebook/i.test(l.origem||'')?'Lead novo: fazer o primeiro contato':'Lead novo: responder hoje'):l.etapa==='perdido'?(f.n===0?`Não fechou há ${f.d} dias: perguntar o motivo e a condição`:'Reabordagem'):`${nomeE(l.etapa)} há ${f.d} ${f.d===1?'dia':'dias'} · ${f.n+1}º follow-up${f.n+1===CAD[l.etapa].length&&l.etapa==='proposta'?' (último)':''}`;
+  return `<div class="fuc${f.due&&f.late>2?' late':''}"><div class="fuh"><b>${esc(l.nome)}</b>${l.empresa?`<span class="muted"> · ${esc(l.empresa)}</span>`:''}<div class="fuw">${esc(why)}</div></div><div class="fum" data-msg="${esc(msg)}">${esc(msg)}</div><div class="fua">${w?`<a class="btn g sm" target="_blank" rel="noopener" href="${w}">Abrir no WhatsApp</a>`:igLead(l)?`<a class="btn g sm" target="_blank" rel="noopener" data-ig href="${esc(igLead(l))}">Copiar e abrir Direct</a>`:''}<button class="btn o sm" data-cp>Copiar</button>${HAS_FU?`<button class="btn sm" data-done="${l.id}">Mandei ✓</button>`:''}<button class="btn o sm" data-op="${l.id}">Abrir lead</button>${HAS_DESC&&l.etapa==='novo'?`<button class="btn o sm" data-nq="${l.id}">Não quero</button>`:''}</div></div>`};
  el.innerHTML=`<div class="fuwrap"><div class="lph" style="margin-top:0"><h2 style="margin:0">Follow-ups ${due.length?`<span class="fun">${due.length}</span>`:''}</h2><button class="btn o sm" id="fucad">Como funciona</button></div>
  <div class="fucad" id="fucadb" hidden><p><b>Ritmo sugerido</b> (dias desde o último contato):</p><ul><li><b>Novo:</b> responder no mesmo dia.</li><li><b>Em contato:</b> 2, depois 3, depois 5 dias.</li><li><b>Reunião:</b> resumo no dia seguinte; proposta até 3 dias depois.</li><li><b>Proposta enviada:</b> 2, 3, 5 e 10 dias. No último, encerra com elegância e pergunta o que pesou.</li><li><b>Não fechou:</b> depois de 30 dias, pergunta o motivo e a condição que aceitaria; depois de mais 60, reaborda.</li></ul><p>O envio não é automático: o CRM avisa quem chamar, sugere a mensagem e abre o WhatsApp com ela pronta. Clica em <b>Mandei ✓</b> pra contar o follow-up e agendar o próximo. Mudar a etapa do lead reinicia a contagem.</p></div>
  ${due.length?`<div class="fug">${due.slice(0,6).map(card).join('')}</div>${due.length>6?`<div class="fug" id="fumore" hidden style="margin-top:12px">${due.slice(6).map(card).join('')}</div><button class="btn o sm" id="fumb" style="margin-top:12px">Ver mais ${due.length-6}</button>`:''}`:'<div class="muted" style="font-size:14px;margin:6px 0 4px">Nenhum follow-up pra hoje. 🎉</div>'}
@@ -619,7 +701,8 @@ function followups(el,ls){if(!el)return;HAS_FU=!ls.length||('followups' in ls[0]
  ${HAS_FU?'':'<p class="muted" style="font-size:13px;margin-top:8px">Pra contar os follow-ups enviados, falta rodar o SQL no Supabase (avisa o Claude).</p>'}</div>`;
  $('#fucad').onclick=()=>{const b=$('#fucadb');b.hidden=!b.hidden};
  {const mb=$('#fumb');if(mb)mb.onclick=()=>{const x=$('#fumore');x.hidden=!x.hidden;mb.textContent=x.hidden?'Ver mais '+(due.length-6):'Ver menos'};}
- el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const t=b.closest('.fuc').querySelector('.fum').dataset.msg;try{await navigator.clipboard.writeText(t);toast('Mensagem copiada')}catch(e){toast('Não deu pra copiar',true)}});
+ el.querySelectorAll('[data-cp],[data-ig]').forEach(b=>b.addEventListener('click',()=>copiaTxt(b.closest('.fuc').querySelector('.fum').dataset.msg)));
+ el.querySelectorAll('[data-nq]').forEach(b=>b.onclick=async()=>{b.disabled=true;await descartaLead(b.dataset.nq,true);render('leads')});
  el.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{const l=ls.find(x=>x.id===b.dataset.done);await q(SB.from('leads').update({followups:(Number(l.followups)||0)+1,ultimo_followup:new Date().toISOString()}).eq('id',l.id));toast('Follow-up registrado');render('leads')});
  el.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>leadModal(ls.find(x=>x.id===b.dataset.op),()=>render('leads')));}
 
@@ -795,19 +878,22 @@ function listenChat(){if(chSub)return;chSub=SB.channel('msgs').on('postgres_chan
 addEventListener('hashchange',()=>{if((location.hash||'').startsWith('#chat')){const ub=$('#ub');if(ub)ub.hidden=true}});
 
 /* ================= EQUIPE ================= */
+let EQ_AB=false;
 async function equipeView(m){
  const[ps,cv]=await Promise.all([q(SB.from('perfis').select('*').order('criado_em')),q(SB.from('convites').select('*').order('criado_em'))]);
  const pend=cv.filter(c=>!ps.some(p=>p.email.toLowerCase()===c.email.toLowerCase()));
  const link=location.origin+location.pathname;
- m.innerHTML=head('Equipe e quadros','<button class="btn" id="ni">+ Convidar pessoa</button>')+
- `<div class="card" style="margin-bottom:16px"><b>Como adicionar alguém:</b> clique em “Convidar pessoa”, coloque o e-mail e as áreas. Depois mande o link <a href="${esc(link)}" target="_blank">${esc(link.replace(/^https?:\/\//,''))}</a> pra pessoa e peça pra ela clicar em <b>Criar conta</b> com esse mesmo e-mail.</div>
+ m.innerHTML=head('Equipe','<button class="btn" id="np">+ Adicionar pessoa</button>')+
+ `<p class="muted" style="margin:-6px 0 16px">Quem é, o que faz e o que pode ser na escolta*. Arrasta pra mudar de coluna. Só você vê.</p><div id="pes"></div>
+ <details style="margin-top:28px"${EQ_AB?' open':''} id="eqd"><summary style="cursor:pointer;font-weight:700">Acesso ao CRM e quadros de tarefas</summary><div class="sec">Quem entra no CRM<button class="btn o sm" id="ni" style="margin-left:auto">+ Convidar pessoa</button></div>
+ <div class="card" style="margin-bottom:16px"><b>Como adicionar alguém:</b> clique em “Convidar pessoa”, coloque o e-mail e as áreas. Depois mande o link <a href="${esc(link)}" target="_blank">${esc(link.replace(/^https?:\/\//,''))}</a> pra pessoa e peça pra ela clicar em <b>Criar conta</b> com esse mesmo e-mail.</div>
  <div class="tw"><table class="tbl"><thead><tr><th>Pessoa</th><th>Papel</th><th>Áreas que vê</th><th></th></tr></thead><tbody>
  ${ps.map(p=>`<tr><td><div class="row">${av(p)}<div><b>${esc(nome(p))}</b><div class="muted" style="font-size:13px">${esc(p.email)}</div></div></div></td><td><span class="chip">${p.papel==='dona'?'Dona':p.papel==='colaborador'?'Colaborador(a)':'Aguardando liberação'}</span></td><td><div class="row" style="gap:4px">${p.papel==='dona'?'<span class="muted">Tudo</span>':p.areas.map(x=>A(x)?`<span class="chip"><span class="d" style="background:${esc(A(x).cor)}"></span>${esc(A(x).nome)}</span>`:'').join('')||'<span class="muted">nenhuma</span>'}</div></td><td>${p.papel!=='dona'?`<button class="btn o sm" data-ep="${p.id}">Editar</button>`:''}</td></tr>`).join('')}
  ${pend.map(c=>`<tr><td><div class="row"><span class="av" style="background:#c9c9c2">?</span><div><b>${esc(c.nome||c.email)}</b><div class="muted" style="font-size:13px">${esc(c.email)}</div></div></div></td><td><span class="chip">Convidado · ainda não criou conta</span></td><td><div class="row" style="gap:4px">${c.areas.map(x=>A(x)?`<span class="chip">${esc(A(x).nome)}</span>`:'').join('')}</div></td><td><button class="btn del sm" data-dc="${esc(c.email)}">Cancelar</button></td></tr>`).join('')}
  </tbody></table></div>
  <div class="sec">Quadros da agência<button class="btn o sm" id="na" style="margin-left:auto">+ Novo quadro</button></div>
- <div class="list">${ST.areas.map(a=>`<div class="card row" style="justify-content:space-between"><div class="row"><span class="chip" style="background:none;padding:0"><span class="d" style="width:14px;height:14px;background:${esc(a.cor)}"></span></span><b>${esc(a.nome)}</b></div><button class="btn o sm" data-ea="${a.id}">Editar</button></div>`).join('')}</div>`;
- await terceirosSec(m);
+ <div class="list">${ST.areas.map(a=>`<div class="card row" style="justify-content:space-between"><div class="row"><span class="chip" style="background:none;padding:0"><span class="d" style="width:14px;height:14px;background:${esc(a.cor)}"></span></span><b>${esc(a.nome)}</b></div><button class="btn o sm" data-ea="${a.id}">Editar</button></div>`).join('')}</div></details>`;
+ m.querySelector('#eqd').ontoggle=e=>{EQ_AB=e.target.open};await pessoasSec(m.querySelector('#pes'));
  const rl=async()=>{await loadBase();shell();go('equipe')};
  $('#ni').onclick=()=>modal('Convidar pessoa',fl('Nome',inp('nome','','text','required'))+fl('E-mail (o mesmo que ela vai usar pra criar a conta)',inp('email','','email','required'))+fl('Quais quadros essa pessoa vê',chks('areas',ST.areas.map(a=>[a.id,a.nome]),[])),{saveTxt:'Convidar',onSave:async f=>{
    const em=f.email.trim().toLowerCase();const ex=ps.find(p=>p.email.toLowerCase()===em);
@@ -828,31 +914,69 @@ async function equipeView(m){
  $('#na').onclick=()=>areaM();
  m.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>areaM(A(b.dataset.ea)));}
 
-/* ================= TERCEIRIZADOS (estrategistas etc., só a dona vê) ================= */
+/* ================= PESSOAS (equipe, terceirizados, parceiros e banco de talentos; só a dona vê) ================= */
+const PVINC=[['funcionario','Funcionários','Funcionário(a)','#0000ff'],['terceirizado','Terceirizados','Terceirizado(a)','#7a3cff'],['parceiro','Parceiros','Parceiro(a)','#00b341'],['talento','Banco de talentos','Talento','#ff6a00']];
+const PSTAT=[['ativo','Trabalhando com a gente'],['disponivel','Disponível'],['conversa','Em conversa'],['teste','Em teste'],['pausado','Pausado'],['nao','Não chamar']];
+const PFUN=['Estrategista','Social media','Designer','Editor(a) de vídeo','Videomaker','Fotógrafo(a)','Copywriter / redator(a)','Gestor(a) de tráfego','Produção de eventos','Produção de podcast','Atendimento ao cliente','Comercial / vendas','Influencer / UGC','Administrativo / financeiro'];
+const PNIV=[['','—'],['iniciante','Iniciante'],['intermediario','Intermediário'],['avancado','Avançado'],['especialista','Especialista']];
+const PMOD=[['','—'],['remoto','Remoto'],['presencial','Presencial'],['hibrido','Híbrido']];
 const TCOB=[['projeto','por projeto'],['mensal','por mês'],['hora','por hora'],['diaria','por diária']];
-async function terceirosSec(m){
- let ts=[],err=false;try{const r=await SB.from('terceirizados').select('*').order('nome');if(r.error)throw r.error;ts=r.data}catch(e){err=true}
- const cob=Object.fromEntries(TCOB);
- const funs=['Estrategista',...[...new Set(ts.map(t=>t.funcao))].filter(f=>f!=='Estrategista').sort((a,b)=>a.localeCompare(b,'pt-BR'))];
- const box=document.createElement('div');
- box.innerHTML='<div class="sec">Terceirizados</div><p class="muted" style="margin:0 0 12px">Gente de fora que você contrata por serviço. Só você vê: a pessoa não ganha acesso ao CRM.</p>'+
- (err?'<div class="empty">A tabela de terceirizados ainda não foi criada no banco. Roda o SQL no Supabase e recarrega a página.</div>':
- funs.map(fn=>{const l=ts.filter(t=>t.funcao===fn);return `<div class="row" style="justify-content:space-between;margin:14px 0 8px"><b>${esc(fn)} <span class="muted">(${l.length})</span></b><button class="btn o sm" data-nt="${esc(fn)}">+ Adicionar pessoa</button></div>`+
-  (l.length?`<div class="tw"><table class="tbl"><thead><tr><th>Pessoa</th><th>Quanto cobra</th><th>Observação</th><th></th></tr></thead><tbody>${l.map(t=>{const w=wa(t.telefone);return `<tr class="cl" data-t="${t.id}"><td><b>${esc(t.nome)}</b>${w?`<div><a href="${w}" target="_blank" rel="noopener" data-stop style="font-size:13px">WhatsApp</a></div>`:''}</td><td>${t.valor==null?'<span class="muted">a combinar</span>':`${money(t.valor)} <span class="muted" style="font-size:13px">${cob[t.cobranca]||''}</span>`}</td><td style="white-space:pre-wrap">${esc(t.observacao||'')}</td><td><button class="btn o sm">Editar</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Ninguém aqui ainda. Clica em + Adicionar pessoa.</div>')}).join(''));
- m.appendChild(box);
+const PNOTA=[['','Ainda não avaliei'],['5','★★★★★ Excelente'],['4','★★★★ Muito bom'],['3','★★★ Bom'],['2','★★ Regular'],['1','★ Fraco']];
+let PF={q:'',fun:'',st:''};
+async function pessoasSec(el){
+ let ps=[],err=false;try{const r=await SB.from('pessoas').select('*').order('nome');if(r.error)throw r.error;ps=r.data}catch(e){err=true}
+ const bt=$('#np');
+ if(err){bt.hidden=true;el.innerHTML='<div class="empty">A tabela de pessoas ainda não foi criada no banco. Avisa o Claude.</div>';return}
+ const st=Object.fromEntries(PSTAT),cob=Object.fromEntries(TCOB),niv=Object.fromEntries(PNIV);
+ const funs=[...new Set([...PFUN,...ps.flatMap(p=>[p.funcao,...(p.pode_ser||[])])].filter(Boolean))];
  const rl=()=>render('equipe');
- box.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>terceiroModal(null,b.dataset.nt,funs,rl));
- box.querySelectorAll('[data-stop]').forEach(a=>a.onclick=e=>e.stopPropagation());
- box.querySelectorAll('[data-t]').forEach(r=>r.onclick=()=>terceiroModal(ts.find(t=>t.id===r.dataset.t),null,funs,rl));}
-function terceiroModal(t,funcao,funs,rl){const novo=!t;t=t||{nome:'',funcao,telefone:'',valor:'',cobranca:'projeto',observacao:''};
- modal(novo?'Adicionar '+funcao.toLowerCase():t.nome,
-  `<div class="g2">${fl('Nome',inp('nome',t.nome,'text','required'))}${fl('Função',inp('funcao',t.funcao,'text','required list="tfuns"'))}${fl('Quanto cobra (R$)',inp('valor',t.valor,'number','step="0.01" min="0" placeholder="Vazio = a combinar"'))}${fl('Cobrança',sel('cobranca',TCOB,t.cobranca))}${fl('WhatsApp',inp('telefone',t.telefone,'tel','placeholder="(22) 99999-9999"'))}</div>`+
-  fl('Observação',txa('observacao',t.observacao,'style="min-height:100px" placeholder="Ex.: experiência, prazo, o que está incluso no valor…"'))+
-  `<datalist id="tfuns">${funs.map(f=>`<option>${esc(f)}</option>`).join('')}</datalist>`,
- {onSave:async f=>{if(!f.nome.trim()||!f.funcao.trim()){toast('Preenche o nome e a função',true);return false}
-   const row={nome:f.nome.trim(),funcao:f.funcao.trim(),telefone:f.telefone.trim(),valor:f.valor===''?null:Number(f.valor),cobranca:f.cobranca,observacao:f.observacao.trim()};
-   if(novo)await q(SB.from('terceirizados').insert(row));else await q(SB.from('terceirizados').update(row).eq('id',t.id));toast('Salvo');rl()},
-  onDel:novo?null:async()=>{await q(SB.from('terceirizados').delete().eq('id',t.id));toast('Apagado');rl()}});}
+ el.innerHTML=`<div class="filters"><input class="in" name="q" type="search" placeholder="Buscar nome, habilidade, cidade…" value="${esc(PF.q)}" style="min-width:240px">${sel('fun',[['','Toda função'],...funs.map(f=>[f,'Quem faz: '+f])],PF.fun)}${sel('st',[['','Toda situação'],...PSTAT],PF.st)}</div><div class="board" id="pb"></div>`;
+ const pb=el.querySelector('#pb');
+ const passa=p=>(!PF.fun||p.funcao===PF.fun||(p.pode_ser||[]).includes(PF.fun))&&(!PF.st||p.status===PF.st)&&(!PF.q||fnorm(PF.q).split(/\s+/).every(w=>fnorm([p.nome,p.funcao,(p.pode_ser||[]).join(' '),p.habilidades,p.cidade,p.potencial,p.observacao].join(' ')).includes(w)));
+ const card=(p,c)=>{const pode=(p.pode_ser||[]).filter(x=>x!==p.funcao);return `<div class="tk" draggable="true" data-p="${p.id}" style="--c:${c}${p.status==='nao'?';opacity:.6':''}"><div class="row" style="flex-wrap:nowrap;gap:10px"><span class="av" style="background:${c}">${esc(ini(p.nome))}</span><div style="min-width:0"><div class="tt">${esc(p.nome)}</div><div class="muted" style="font-size:13px">${esc([p.funcao||'Função a definir',niv[p.nivel]&&p.nivel?niv[p.nivel]:''].filter(Boolean).join(' · '))}</div></div></div>
+  ${pode.length?`<div style="font-size:13px"><span class="muted">Pode ser:</span> ${esc(pode.slice(0,3).join(', '))}${pode.length>3?` +${pode.length-3}`:''}</div>`:''}
+  <div class="meta"><span class="chip">${esc(st[p.status]||'')}</span>${p.valor!=null?`<span class="chip">${money(p.valor)} ${cob[p.cobranca]||''}</span>`:''}${p.avaliacao?`<span class="chip" title="Sua avaliação">${'★'.repeat(p.avaliacao)}</span>`:''}${waLead(p,'')?`<a class="chip" href="${waLead(p,'')}" target="_blank" rel="noopener" data-stop>💬 WhatsApp</a>`:''}</div></div>`};
+ const draw=()=>{pb.innerHTML=PVINC.map(([k,t,,c])=>{const L=ps.filter(p=>p.vinculo===k&&passa(p));return `<div class="col" data-vin="${k}"><h3>${t} <small>${L.length}</small></h3>${L.map(p=>card(p,c)).join('')}<button class="add" data-add="${k}">+ Adicionar</button></div>`}).join('')};
+ draw();
+ el.querySelector('.filters').addEventListener('input',e=>{if(e.target.name in PF){PF[e.target.name]=e.target.value;draw()}});
+ pb.addEventListener('click',e=>{if(e.target.closest('[data-stop]'))return;const a=e.target.closest('[data-add]');if(a){pessoaModal(null,a.dataset.add,rl);return}const c=e.target.closest('[data-p]');if(c)pessoaModal(ps.find(p=>p.id===c.dataset.p),null,rl)});
+ pb.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&PDRAG){e.preventDefault();pb.querySelectorAll('.col').forEach(x=>x.classList.toggle('over',x===c))}});
+ let PDRAG=null;
+ pb.addEventListener('dragstart',e=>{const c=e.target.closest('[data-p]');if(c){PDRAG=c.dataset.p;e.dataTransfer.setData('text/plain',PDRAG)}});
+ pb.addEventListener('dragend',()=>{PDRAG=null;pb.querySelectorAll('.col').forEach(x=>x.classList.remove('over'))});
+ pb.addEventListener('drop',async e=>{const c=e.target.closest('.col'),p=ps.find(x=>x.id===PDRAG);if(!c||!p)return;e.preventDefault();PDRAG=null;if(p.vinculo!==c.dataset.vin){await q(SB.from('pessoas').update({vinculo:c.dataset.vin}).eq('id',p.id));toast('Movido');rl()}});
+ bt.onclick=()=>pessoaModal(null,'terceirizado',rl);}
+function pessoaModal(p,vinc,rl){const novo=!p;p=p||{nome:'',vinculo:vinc,funcao:'',pode_ser:[],nivel:'',status:vinc==='talento'?'disponivel':'ativo',telefone:'',email:'',instagram:'',cidade:'',aniversario:'',portfolio:'',habilidades:'',ferramentas:'',modalidade:'',disponibilidade:'',valor:null,cobranca:'projeto',inicio:'',origem:'',avaliacao:null,pontos_fortes:'',pontos_atencao:'',potencial:'',clientes:[],observacao:''};
+ const pode=p.pode_ser||[],fora=pode.filter(x=>!PFUN.includes(x)),S=t=>`<div class="sec" style="margin:16px 0 8px;font-size:16px">${t}</div>`;
+ const w=waLead(p,''),pf=/^https?:\/\//.test(p.portfolio||'')?p.portfolio:'';
+ const{ov}=modal(novo?'Nova pessoa':p.nome,
+  `<div class="g2">${fl('Nome',inp('nome',p.nome,'text','required'))}${fl('O que é da escolta*',sel('vinculo',PVINC.map(v=>[v[0],v[2]]),p.vinculo))}${fl('Função principal',inp('funcao',p.funcao,'text','list="pfuns" placeholder="Ex.: Estrategista"'))}${fl('Situação',sel('status',PSTAT,p.status))}</div>`+
+  S('O que pode ser na escolta*')+
+  `<div class="f" style="margin-bottom:12px">${chks('pode_ser',PFUN.map(f=>[f,f]),pode)}</div>`+
+  fl('Outras funções (separa por vírgula)',inp('pode_outras',fora.join(', '),'text','placeholder="Ex.: Locução, Ilustração"'))+
+  fl('Potencial e próximo passo',txa('potencial',p.potencial,'style="min-height:64px" placeholder="Ex.: hoje edita vídeo, mas leva jeito pra atender cliente. Testar em um projeto pequeno."'))+
+  S('Habilidades')+
+  `<div class="g2">${fl('Nível',sel('nivel',PNIV,p.nivel))}${fl('Sua avaliação',sel('avaliacao',PNOTA,p.avaliacao||''))}${fl('Habilidades e experiência',txa('habilidades',p.habilidades,'style="min-height:64px"'))}${fl('Ferramentas que usa',txa('ferramentas',p.ferramentas,'style="min-height:64px" placeholder="Ex.: CapCut, Canva, Meta Ads"'))}${fl('Pontos fortes',txa('pontos_fortes',p.pontos_fortes,'style="min-height:64px"'))}${fl('Pontos de atenção',txa('pontos_atencao',p.pontos_atencao,'style="min-height:64px"'))}</div>`+
+  S('Valores e disponibilidade')+
+  `<div class="g2">${fl('Quanto cobra ou recebe (R$)',inp('valor',p.valor,'number','step="0.01" min="0" placeholder="Vazio = a combinar"'))}${fl('Cobrança',sel('cobranca',TCOB,p.cobranca))}${fl('Disponibilidade',inp('disponibilidade',p.disponibilidade,'text','placeholder="Ex.: tardes, 10h por semana"'))}${fl('Formato',sel('modalidade',PMOD,p.modalidade))}${fl('Começou em',inp('inicio',p.inicio,'date'))}${fl('Como chegou até você',inp('origem',p.origem,'text','placeholder="Indicação, Instagram, vaga…"'))}</div>`+
+  S('Contato')+
+  `<div class="g2">${fl('WhatsApp',inp('telefone',p.telefone,'tel','placeholder="(22) 99999-9999"'))}${fl('E-mail',inp('email',p.email,'email'))}${fl('Instagram',inp('instagram',p.instagram,'text','placeholder="@perfil"'))}${fl('Portfólio (link)',inp('portfolio',p.portfolio,'url','placeholder="https://…"'))}${fl('Cidade',inp('cidade',p.cidade))}${fl('Aniversário',inp('aniversario',p.aniversario,'date'))}</div>`+
+  (ST.clientes.length?S('Clientes que atende ou já atendeu')+`<div class="f" style="margin-bottom:12px">${chks('clientes',ST.clientes.map(c=>[c.id,c.nome]),p.clientes||[])}</div>`:'')+
+  S('Arquivos e observações')+
+  `<div class="f" style="margin-bottom:12px"><div class="mg" id="pg"></div><input type="file" id="pfl" multiple accept="image/*,application/pdf,.doc,.docx,.ppt,.pptx,.zip" aria-label="Currículo, contrato e portfólio" style="margin-top:8px"><div class="muted" style="font-size:13px;margin-top:4px">Currículo, contrato, portfólio. Só você vê. Sobem quando você clicar em Salvar.</div></div>`+
+  fl('Observação',txa('observacao',p.observacao,'style="min-height:90px"'))+
+  `<datalist id="pfuns">${PFUN.map(f=>`<option>${esc(f)}</option>`).join('')}</datalist>`,
+ {onSave:async(f,form)=>{if(!f.nome.trim()){toast('Preenche o nome',true);return false}
+   const t=k=>f[k].trim(),pv=[...new Set([...(f.pode_ser||[]),...f.pode_outras.split(',').map(x=>x.trim()).filter(Boolean)])];
+   const row={nome:t('nome'),vinculo:f.vinculo,funcao:t('funcao'),pode_ser:pv,nivel:f.nivel,status:f.status,telefone:t('telefone'),email:t('email'),instagram:t('instagram'),cidade:t('cidade'),aniversario:nul(f.aniversario),portfolio:t('portfolio'),habilidades:t('habilidades'),ferramentas:t('ferramentas'),modalidade:f.modalidade,disponibilidade:t('disponibilidade'),valor:f.valor===''?null:Number(f.valor),cobranca:f.cobranca,inicio:nul(f.inicio),origem:t('origem'),avaliacao:f.avaliacao?Number(f.avaliacao):null,pontos_fortes:t('pontos_fortes'),pontos_atencao:t('pontos_atencao'),potencial:t('potencial'),clientes:f.clientes||p.clientes||[],observacao:t('observacao')};
+   let id=p.id;if(novo)id=(await q(SB.from('pessoas').insert(row).select('id').single())).id;else await q(SB.from('pessoas').update(row).eq('id',p.id));
+   for(const file of form.querySelector('#pfl').files)await upPre('pessoas',id,file);toast('Salvo');rl()},
+  onDel:novo?null:async()=>{const fs=await listPre('pessoas',p.id);await q(SB.from('pessoas').delete().eq('id',p.id));if(fs.length)await SB.storage.from('midia').remove(fs.map(x=>x.path));toast('Apagado');rl()},
+  extra:(pf?`<a class="btn o" target="_blank" rel="noopener" href="${esc(pf)}">Portfólio</a>`:'')+(w?`<a class="btn g" target="_blank" rel="noopener" href="${esc(w)}">WhatsApp</a>`:'')});
+ const g=ov.querySelector('#pg');
+ const drawP=async()=>{const fs=novo?[]:await listPre('pessoas',p.id);g.innerHTML=fs.map(x=>`<div class="mi"><div class="fi" data-open="${esc(x.path)}"><span>${/\.pdf$/i.test(x.path)?'📄':/\.(png|jpe?g|webp|gif)$/i.test(x.path)?'🖼':'📎'}</span>${esc(x.nome)}</div><button type="button" data-rm="${esc(x.path)}" aria-label="Remover">×</button></div>`).join('')||'<span class="muted" style="font-size:14px">Nenhum arquivo ainda.</span>'};
+ drawP();
+ g.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(b){if(!confirm('Remover esse arquivo?'))return;await SB.storage.from('midia').remove([b.dataset.rm]);toast('Arquivo removido');drawP();return}const o=e.target.closest('[data-open]');if(o){const u=await signed(o.dataset.open);if(u)window.open(u,'_blank')}});}
 
 boot();
 </script>

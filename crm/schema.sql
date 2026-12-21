@@ -279,3 +279,34 @@ alter table public.terceirizados enable row level security;
 drop policy if exists tc_all on public.terceirizados; create policy tc_all on public.terceirizados for all to authenticated using (public.e_dona()) with check (public.e_dona());
 revoke all on public.terceirizados from anon;
 grant select, insert, update, delete on public.terceirizados to authenticated;
+
+-- custo de cada freela
+alter table public.freelas add column if not exists custo numeric;
+alter table public.freelas add column if not exists custo_desc text default '';
+
+-- mensagem pronta e descarte (aba Não quero) dos leads
+alter table public.leads add column if not exists mensagem text default '';
+alter table public.leads add column if not exists descartado boolean not null default false;
+
+-- PESSOAS (equipe, terceirizados, parceiros e banco de talentos, só a dona vê)
+create table if not exists public.pessoas (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null,
+  vinculo text not null default 'terceirizado' check (vinculo in ('funcionario','terceirizado','parceiro','talento')),
+  funcao text default '', pode_ser text[] not null default '{}', nivel text default '',
+  status text not null default 'ativo' check (status in ('ativo','disponivel','conversa','teste','pausado','nao')),
+  telefone text default '', email text default '', instagram text default '', cidade text default '', aniversario date, portfolio text default '',
+  habilidades text default '', ferramentas text default '', modalidade text default '', disponibilidade text default '',
+  valor numeric, cobranca text not null default 'projeto' check (cobranca in ('projeto','mensal','hora','diaria')),
+  inicio date, origem text default '', avaliacao int check (avaliacao between 1 and 5),
+  pontos_fortes text default '', pontos_atencao text default '', potencial text default '',
+  clientes uuid[] not null default '{}', observacao text default '',
+  criado_em timestamptz default now()
+);
+alter table public.pessoas enable row level security;
+drop policy if exists ps_all on public.pessoas; create policy ps_all on public.pessoas for all to authenticated using (public.e_dona()) with check (public.e_dona());
+revoke all on public.pessoas from anon;
+grant select, insert, update, delete on public.pessoas to authenticated;
+-- currículos e contratos das pessoas: só a dona abre
+drop policy if exists midia_pessoas on storage.objects; create policy midia_pessoas on storage.objects as restrictive for all to authenticated
+  using (bucket_id <> 'midia' or name not like 'pessoas/%' or public.e_dona()) with check (bucket_id <> 'midia' or name not like 'pessoas/%' or public.e_dona());
