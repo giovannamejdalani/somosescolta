@@ -13,6 +13,18 @@
    ]
   },
   {
+   "img": "cat-rg-1",
+   "cap": "Catálogo de tecidos, R&G Têxtil",
+   "fmt": "a4",
+   "slides": [
+    "cat-rg-1",
+    "cat-rg-2",
+    "cat-rg-3",
+    "cat-rg-4",
+    "cat-rg-5"
+   ]
+  },
+  {
    "img": "u/20261220-212100-25b0",
    "cap": "Carrossel, tecidos R&G Têxtil",
    "fmt": "post",
@@ -25,18 +37,23 @@
    ]
   },
   {
+   "img": "u/20261221-045500-c4f6",
+   "cap": "Cartão de visita, Grupo Unità 7",
+   "fmt": "post"
+  },
+  {
    "img": "u/20261221-045500-ell9",
    "cap": "Post, o que é psicanálise",
    "fmt": "post"
   },
   {
-   "img": "u/20261221-045500-pzpe",
-   "cap": "Post, apresentação da psicanalista",
+   "img": "arte-gato",
+   "cap": "Post, perfil pessoal x empresa",
    "fmt": "post"
   },
   {
-   "img": "u/20261221-045500-c4f6",
-   "cap": "Cartão de visita, Grupo Unità 7",
+   "img": "u/20261221-045500-pzpe",
+   "cap": "Post, apresentação da psicanalista",
    "fmt": "post"
   },
   {
@@ -51,23 +68,6 @@
     "u/20261214-215147-9nvh",
     "u/20261214-215147-aqdy"
    ]
-  },
-  {
-   "img": "cat-rg-1",
-   "cap": "Catálogo de tecidos, R&G Têxtil",
-   "fmt": "a4",
-   "slides": [
-    "cat-rg-1",
-    "cat-rg-2",
-    "cat-rg-3",
-    "cat-rg-4",
-    "cat-rg-5"
-   ]
-  },
-  {
-   "img": "arte-gato",
-   "cap": "Post, perfil pessoal x empresa",
-   "fmt": "post"
   },
   {
    "img": "u/20261207-155556-qgt0",
