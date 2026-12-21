@@ -247,7 +247,7 @@ create table if not exists public.freelas (
   contato_nome text default '', contato_tel text default '', contato_email text default '', origem text default '',
   valor numeric, valor_pago numeric, pagamento text default 'pendente' check (pagamento in ('pendente','parcial','pago')),
   forma_pagamento text default '', pago_em date,
-  inicio date, prazo date,
+  inicio date, prazo date, entregue_em date,
   status text default 'orcamento' check (status in ('orcamento','andamento','entregue','cancelado')),
   responsavel uuid references public.perfis(id) on delete set null,
   link text default '', notas text default '',
@@ -256,3 +256,10 @@ create table if not exists public.freelas (
 alter table public.freelas enable row level security;
 drop policy if exists f_all on public.freelas; create policy f_all on public.freelas for all to authenticated using (public.e_dona()) with check (public.e_dona());
 grant select, insert, update, delete on public.freelas to authenticated;
+
+-- motivo principal (categoria) dos leads
+alter table public.leads add column if not exists motivo_cat text;
+alter table public.freelas add column if not exists entregue_em date;
+alter table public.leads add column if not exists condicao text default '';
+alter table public.leads add column if not exists followups int default 0;
+alter table public.leads add column if not exists ultimo_followup timestamptz;
