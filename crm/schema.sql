@@ -300,9 +300,10 @@ create table if not exists public.pessoas (
   valor numeric, cobranca text not null default 'projeto' check (cobranca in ('projeto','mensal','hora','diaria')),
   inicio date, origem text default '', avaliacao int check (avaliacao between 1 and 5),
   pontos_fortes text default '', pontos_atencao text default '', potencial text default '',
-  clientes uuid[] not null default '{}', observacao text default '',
+  clientes uuid[] not null default '{}', quadros text[] not null default '{}', observacao text default '',
   criado_em timestamptz default now()
 );
+alter table public.pessoas add column if not exists quadros text[] not null default '{}';
 alter table public.pessoas enable row level security;
 drop policy if exists ps_all on public.pessoas; create policy ps_all on public.pessoas for all to authenticated using (public.e_dona()) with check (public.e_dona());
 revoke all on public.pessoas from anon;

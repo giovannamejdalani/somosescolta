@@ -879,7 +879,9 @@ addEventListener('hashchange',()=>{if((location.hash||'').startsWith('#chat')){c
 
 /* ================= EQUIPE ================= */
 let EQ_AB=false;
+let PES=[],PES_ERR=false;
 async function equipeView(m){
+ try{const r=await SB.from('pessoas').select('*').order('nome');if(r.error)throw r.error;PES=r.data;PES_ERR=false}catch(e){PES=[];PES_ERR=true}
  const[ps,cv]=await Promise.all([q(SB.from('perfis').select('*').order('criado_em')),q(SB.from('convites').select('*').order('criado_em'))]);
  const pend=cv.filter(c=>!ps.some(p=>p.email.toLowerCase()===c.email.toLowerCase()));
  const link=location.origin+location.pathname;
@@ -890,11 +892,14 @@ async function equipeView(m){
  <div class="tw"><table class="tbl"><thead><tr><th>Pessoa</th><th>Papel</th><th>Áreas que vê</th><th></th></tr></thead><tbody>
  ${ps.map(p=>`<tr><td><div class="row">${av(p)}<div><b>${esc(nome(p))}</b><div class="muted" style="font-size:13px">${esc(p.email)}</div></div></div></td><td><span class="chip">${p.papel==='dona'?'Dona':p.papel==='colaborador'?'Colaborador(a)':'Aguardando liberação'}</span></td><td><div class="row" style="gap:4px">${p.papel==='dona'?'<span class="muted">Tudo</span>':p.areas.map(x=>A(x)?`<span class="chip"><span class="d" style="background:${esc(A(x).cor)}"></span>${esc(A(x).nome)}</span>`:'').join('')||'<span class="muted">nenhuma</span>'}</div></td><td>${p.papel!=='dona'?`<button class="btn o sm" data-ep="${p.id}">Editar</button>`:''}</td></tr>`).join('')}
  ${pend.map(c=>`<tr><td><div class="row"><span class="av" style="background:#c9c9c2">?</span><div><b>${esc(c.nome||c.email)}</b><div class="muted" style="font-size:13px">${esc(c.email)}</div></div></div></td><td><span class="chip">Convidado · ainda não criou conta</span></td><td><div class="row" style="gap:4px">${c.areas.map(x=>A(x)?`<span class="chip">${esc(A(x).nome)}</span>`:'').join('')}</div></td><td><button class="btn del sm" data-dc="${esc(c.email)}">Cancelar</button></td></tr>`).join('')}
- </tbody></table></div>
- <div class="sec">Quadros da agência<button class="btn o sm" id="na" style="margin-left:auto">+ Novo quadro</button></div>
- <div class="list">${ST.areas.map(a=>`<div class="card row" style="justify-content:space-between"><div class="row"><span class="chip" style="background:none;padding:0"><span class="d" style="width:14px;height:14px;background:${esc(a.cor)}"></span></span><b>${esc(a.nome)}</b></div><button class="btn o sm" data-ea="${a.id}">Editar</button></div>`).join('')}</div></details>`;
- m.querySelector('#eqd').ontoggle=e=>{EQ_AB=e.target.open};await pessoasSec(m.querySelector('#pes'));
+ </tbody></table></div></details>`;
+ m.querySelector('#pes').insertAdjacentHTML('afterend',`<div class="sec" style="margin-top:28px">Quadros da agência<button class="btn o sm" id="na" style="margin-left:auto">+ Novo quadro</button></div>
+ <p class="muted" style="margin:-4px 0 12px">Clica no quadro pra escolher quem trabalha nele (terceirizados, funcionários, parceiros).</p>
+ <div class="list">${ST.areas.map(a=>{const L=PES.filter(p=>(p.quadros||[]).includes(a.id));return `<div class="card row" data-qa="${a.id}" style="justify-content:space-between;cursor:pointer;flex-wrap:wrap;gap:10px"><div class="row" style="flex-wrap:wrap;gap:8px"><span class="d" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(a.cor)}"></span><b>${esc(a.nome)}</b>${L.length?L.map(p=>`<span class="chip">${esc(p.nome)}${p.funcao?` · ${esc(p.funcao)}`:''}</span>`).join(''):'<span class="muted" style="font-size:14px">ninguém ainda · clica pra adicionar</span>'}</div><button class="btn o sm" data-ea="${a.id}">Editar</button></div>`}).join('')}</div>`);
+ m.querySelector('#eqd').ontoggle=e=>{EQ_AB=e.target.open};
+ await pessoasSec(m.querySelector('#pes'));
  const rl=async()=>{await loadBase();shell();go('equipe')};
+ m.querySelectorAll('[data-qa]').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-ea]'))return;quadroPessoas(A(c.dataset.qa),()=>render('equipe'))});
  $('#ni').onclick=()=>modal('Convidar pessoa',fl('Nome',inp('nome','','text','required'))+fl('E-mail (o mesmo que ela vai usar pra criar a conta)',inp('email','','email','required'))+fl('Quais quadros essa pessoa vê',chks('areas',ST.areas.map(a=>[a.id,a.nome]),[])),{saveTxt:'Convidar',onSave:async f=>{
    const em=f.email.trim().toLowerCase();const ex=ps.find(p=>p.email.toLowerCase()===em);
    if(ex){await q(SB.from('perfis').update({papel:ex.papel==='dona'?'dona':'colaborador',areas:f.areas,nome:ex.nome||f.nome}).eq('id',ex.id))}
@@ -914,10 +919,20 @@ async function equipeView(m){
  $('#na').onclick=()=>areaM();
  m.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>areaM(A(b.dataset.ea)));}
 
+function quadroPessoas(a,rl){
+ if(PES_ERR){toast('Falta criar a tabela de pessoas no banco (o SQL que te mandei).',true);return}
+ const vn=Object.fromEntries(PVINC.map(v=>[v[0],v[2]]));
+ const grupos=PVINC.map(([k,t])=>{const L=PES.filter(p=>p.vinculo===k);return L.length?`<div class="sec" style="margin:14px 0 6px;font-size:15px">${esc(t)}</div>`+chks('qp',L.map(p=>[p.id,p.nome+(p.funcao?' · '+p.funcao:'')]),PES.filter(p=>(p.quadros||[]).includes(a.id)).map(p=>p.id)):''}).join('');
+ const{ov,close}=modal('Quem trabalha em '+a.nome,(grupos||'<div class="muted">Ainda não tem ninguém cadastrado.</div>')+`<button type="button" class="btn o" id="qpn" style="margin-top:16px">+ Pessoa nova nesse quadro</button>`,
+ {onSave:async f=>{const sel=new Set(f.qp||[]);
+   for(const p of PES){const tem=(p.quadros||[]).includes(a.id),quer=sel.has(p.id);if(tem!==quer){const nq=quer?[...(p.quadros||[]),a.id]:(p.quadros||[]).filter(x=>x!==a.id);await q(SB.from('pessoas').update({quadros:nq}).eq('id',p.id))}}
+   toast('Salvo');rl()}});
+ ov.querySelector('#qpn').onclick=()=>{close();pessoaModal(null,'terceirizado',rl,[a.id])};}
+
 /* ================= PESSOAS (equipe, terceirizados, parceiros e banco de talentos; só a dona vê) ================= */
 const PVINC=[['funcionario','Funcionários','Funcionário(a)','#0000ff'],['terceirizado','Terceirizados','Terceirizado(a)','#7a3cff'],['parceiro','Parceiros','Parceiro(a)','#00b341'],['talento','Banco de talentos','Talento','#ff6a00']];
 const PSTAT=[['ativo','Trabalhando com a gente'],['disponivel','Disponível'],['conversa','Em conversa'],['teste','Em teste'],['pausado','Pausado'],['nao','Não chamar']];
-const PFUN=['Estrategista','Social media','Designer','Editor(a) de vídeo','Videomaker','Fotógrafo(a)','Copywriter / redator(a)','Gestor(a) de tráfego','Produção de eventos','Produção de podcast','Atendimento ao cliente','Comercial / vendas','Influencer / UGC','Administrativo / financeiro'];
+const PFUN=['Social media','Designer','Editor(a) de vídeo','Videomaker','Fotógrafo(a)','Copywriter / redator(a)','Gestor(a) de tráfego','Produção de eventos','Produção de podcast','Atendimento ao cliente','Comercial / vendas','Influencer / UGC','Administrativo / financeiro'];
 const PNIV=[['','—'],['iniciante','Iniciante'],['intermediario','Intermediário'],['avancado','Avançado'],['especialista','Especialista']];
 const PMOD=[['','—'],['remoto','Remoto'],['presencial','Presencial'],['hibrido','Híbrido']];
 const TCOB=[['projeto','por projeto'],['mensal','por mês'],['hora','por hora'],['diaria','por diária']];
@@ -934,6 +949,7 @@ async function pessoasSec(el){
  const pb=el.querySelector('#pb');
  const passa=p=>(!PF.fun||p.funcao===PF.fun||(p.pode_ser||[]).includes(PF.fun))&&(!PF.st||p.status===PF.st)&&(!PF.q||fnorm(PF.q).split(/\s+/).every(w=>fnorm([p.nome,p.funcao,(p.pode_ser||[]).join(' '),p.habilidades,p.cidade,p.potencial,p.observacao].join(' ')).includes(w)));
  const card=(p,c)=>{const pode=(p.pode_ser||[]).filter(x=>x!==p.funcao);return `<div class="tk" draggable="true" data-p="${p.id}" style="--c:${c}${p.status==='nao'?';opacity:.6':''}"><div class="row" style="flex-wrap:nowrap;gap:10px"><span class="av" style="background:${c}">${esc(ini(p.nome))}</span><div style="min-width:0"><div class="tt">${esc(p.nome)}</div><div class="muted" style="font-size:13px">${esc([p.funcao||'Função a definir',niv[p.nivel]&&p.nivel?niv[p.nivel]:''].filter(Boolean).join(' · '))}</div></div></div>
+  ${(p.quadros||[]).length?`<div class="row" style="gap:4px">${p.quadros.map(x=>A(x)?`<span class="chip"><span class="d" style="background:${esc(A(x).cor)}"></span>${esc(A(x).nome)}</span>`:'').join('')}</div>`:''}
   ${pode.length?`<div style="font-size:13px"><span class="muted">Pode ser:</span> ${esc(pode.slice(0,3).join(', '))}${pode.length>3?` +${pode.length-3}`:''}</div>`:''}
   <div class="meta"><span class="chip">${esc(st[p.status]||'')}</span>${p.valor!=null?`<span class="chip">${money(p.valor)} ${cob[p.cobranca]||''}</span>`:''}${p.avaliacao?`<span class="chip" title="Sua avaliação">${'★'.repeat(p.avaliacao)}</span>`:''}${waLead(p,'')?`<a class="chip" href="${waLead(p,'')}" target="_blank" rel="noopener" data-stop>💬 WhatsApp</a>`:''}</div></div>`};
  const draw=()=>{pb.innerHTML=PVINC.map(([k,t,,c])=>{const L=ps.filter(p=>p.vinculo===k&&passa(p));return `<div class="col" data-vin="${k}"><h3>${t} <small>${L.length}</small></h3>${L.map(p=>card(p,c)).join('')}<button class="add" data-add="${k}">+ Adicionar</button></div>`}).join('')};
@@ -946,11 +962,12 @@ async function pessoasSec(el){
  pb.addEventListener('dragend',()=>{PDRAG=null;pb.querySelectorAll('.col').forEach(x=>x.classList.remove('over'))});
  pb.addEventListener('drop',async e=>{const c=e.target.closest('.col'),p=ps.find(x=>x.id===PDRAG);if(!c||!p)return;e.preventDefault();PDRAG=null;if(p.vinculo!==c.dataset.vin){await q(SB.from('pessoas').update({vinculo:c.dataset.vin}).eq('id',p.id));toast('Movido');rl()}});
  bt.onclick=()=>pessoaModal(null,'terceirizado',rl);}
-function pessoaModal(p,vinc,rl){const novo=!p;p=p||{nome:'',vinculo:vinc,funcao:'',pode_ser:[],nivel:'',status:vinc==='talento'?'disponivel':'ativo',telefone:'',email:'',instagram:'',cidade:'',aniversario:'',portfolio:'',habilidades:'',ferramentas:'',modalidade:'',disponibilidade:'',valor:null,cobranca:'projeto',inicio:'',origem:'',avaliacao:null,pontos_fortes:'',pontos_atencao:'',potencial:'',clientes:[],observacao:''};
+function pessoaModal(p,vinc,rl,quadIni){const novo=!p;p=p||{quadros:quadIni||[],nome:'',vinculo:vinc,funcao:'',pode_ser:[],nivel:'',status:vinc==='talento'?'disponivel':'ativo',telefone:'',email:'',instagram:'',cidade:'',aniversario:'',portfolio:'',habilidades:'',ferramentas:'',modalidade:'',disponibilidade:'',valor:null,cobranca:'projeto',inicio:'',origem:'',avaliacao:null,pontos_fortes:'',pontos_atencao:'',potencial:'',clientes:[],observacao:''};
  const pode=p.pode_ser||[],fora=pode.filter(x=>!PFUN.includes(x)),S=t=>`<div class="sec" style="margin:16px 0 8px;font-size:16px">${t}</div>`;
  const w=waLead(p,''),pf=/^https?:\/\//.test(p.portfolio||'')?p.portfolio:'';
  const{ov}=modal(novo?'Nova pessoa':p.nome,
-  `<div class="g2">${fl('Nome',inp('nome',p.nome,'text','required'))}${fl('O que é da escolta*',sel('vinculo',PVINC.map(v=>[v[0],v[2]]),p.vinculo))}${fl('Função principal',inp('funcao',p.funcao,'text','list="pfuns" placeholder="Ex.: Estrategista"'))}${fl('Situação',sel('status',PSTAT,p.status))}</div>`+
+  `<div class="g2">${fl('Nome',inp('nome',p.nome,'text','required'))}${fl('O que é da escolta*',sel('vinculo',PVINC.map(v=>[v[0],v[2]]),p.vinculo))}${fl('Função principal',inp('funcao',p.funcao,'text','list="pfuns" placeholder="Ex.: Designer"'))}${fl('Situação',sel('status',PSTAT,p.status))}</div>`+
+  (ST.areas.length?S('Quadros em que trabalha')+`<div class="f" style="margin-bottom:12px">${chks('quadros',ST.areas.map(a=>[a.id,a.nome]),p.quadros||[])}</div>`:'')+
   S('O que pode ser na escolta*')+
   `<div class="f" style="margin-bottom:12px">${chks('pode_ser',PFUN.map(f=>[f,f]),pode)}</div>`+
   fl('Outras funções (separa por vírgula)',inp('pode_outras',fora.join(', '),'text','placeholder="Ex.: Locução, Ilustração"'))+
@@ -968,7 +985,7 @@ function pessoaModal(p,vinc,rl){const novo=!p;p=p||{nome:'',vinculo:vinc,funcao:
   `<datalist id="pfuns">${PFUN.map(f=>`<option>${esc(f)}</option>`).join('')}</datalist>`,
  {onSave:async(f,form)=>{if(!f.nome.trim()){toast('Preenche o nome',true);return false}
    const t=k=>f[k].trim(),pv=[...new Set([...(f.pode_ser||[]),...f.pode_outras.split(',').map(x=>x.trim()).filter(Boolean)])];
-   const row={nome:t('nome'),vinculo:f.vinculo,funcao:t('funcao'),pode_ser:pv,nivel:f.nivel,status:f.status,telefone:t('telefone'),email:t('email'),instagram:t('instagram'),cidade:t('cidade'),aniversario:nul(f.aniversario),portfolio:t('portfolio'),habilidades:t('habilidades'),ferramentas:t('ferramentas'),modalidade:f.modalidade,disponibilidade:t('disponibilidade'),valor:f.valor===''?null:Number(f.valor),cobranca:f.cobranca,inicio:nul(f.inicio),origem:t('origem'),avaliacao:f.avaliacao?Number(f.avaliacao):null,pontos_fortes:t('pontos_fortes'),pontos_atencao:t('pontos_atencao'),potencial:t('potencial'),clientes:f.clientes||p.clientes||[],observacao:t('observacao')};
+   const row={nome:t('nome'),vinculo:f.vinculo,funcao:t('funcao'),pode_ser:pv,nivel:f.nivel,status:f.status,telefone:t('telefone'),email:t('email'),instagram:t('instagram'),cidade:t('cidade'),aniversario:nul(f.aniversario),portfolio:t('portfolio'),habilidades:t('habilidades'),ferramentas:t('ferramentas'),modalidade:f.modalidade,disponibilidade:t('disponibilidade'),valor:f.valor===''?null:Number(f.valor),cobranca:f.cobranca,inicio:nul(f.inicio),origem:t('origem'),avaliacao:f.avaliacao?Number(f.avaliacao):null,pontos_fortes:t('pontos_fortes'),pontos_atencao:t('pontos_atencao'),potencial:t('potencial'),clientes:f.clientes||p.clientes||[],quadros:f.quadros||[],observacao:t('observacao')};
    let id=p.id;if(novo)id=(await q(SB.from('pessoas').insert(row).select('id').single())).id;else await q(SB.from('pessoas').update(row).eq('id',p.id));
    for(const file of form.querySelector('#pfl').files)await upPre('pessoas',id,file);toast('Salvo');rl()},
   onDel:novo?null:async()=>{const fs=await listPre('pessoas',p.id);await q(SB.from('pessoas').delete().eq('id',p.id));if(fs.length)await SB.storage.from('midia').remove(fs.map(x=>x.path));toast('Apagado');rl()},
