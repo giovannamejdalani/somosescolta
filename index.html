@@ -181,28 +181,59 @@ window.ESC_TRACK={ga4:'',pixel:''};
 .vb .hub{text-align:center}
 .vb .lede{text-align:center;font-size:clamp(17px,1.6vw,21px);line-height:1.6;max-width:34em;margin:22px auto 0}
 .vb .lede mark{display:inline-block;white-space:nowrap;margin-top:14px;background:var(--k);color:#fff;padding:4px 12px;border-radius:0;font-weight:800}.vb .lede mark b{color:var(--g)}
-.vb .stagecard{margin:clamp(34px,4vw,56px) auto 0;max-width:980px;border:2px dashed #c8c8c4;border-radius:22px;padding:clamp(12px,2vw,22px) clamp(12px,2vw,26px) 14px}
-.vb .stagecard canvas{display:block;width:100%;height:clamp(190px,20vw,240px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.vb .stagecard canvas:focus-visible{outline:3px solid var(--b);outline-offset:6px;border-radius:8px}
-.vb .stagecard .ft{text-align:center;font-size:13.5px;color:#666;margin:8px 0 0}
-.vb .stagecard .ft b{color:var(--k)}
-.vb .stagecard kbd{font:inherit;font-weight:700;color:var(--k);border:1.5px solid #bbb;border-bottom-width:3px;border-radius:6px;padding:0 6px;background:#fff}
-.vb .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,60px);max-width:980px;margin:clamp(34px,4vw,56px) auto 0}
-.vb .cols p{margin:0;font-size:16.5px;line-height:1.6}
-.vb .cols p::before{content:"*";display:block;color:var(--b);font-weight:800;font-size:34px;line-height:1;margin-bottom:6px}
-@media(max-width:760px){.vb .cols{grid-template-columns:1fr}.vb .lede{font-size:16px}.vb .lede mark{font-size:clamp(13px,4vw,16px);padding:4px 10px}}
+.orig{max-width:980px;margin:clamp(44px,5vw,72px) auto 0;text-align:left}
+.orig .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,5vw,72px);border-top:2px solid var(--k);padding-top:clamp(24px,3vw,36px)}
+.orig .kick{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--b);margin:0 0 14px}
+.orig h3{font-size:clamp(30px,3.6vw,48px);line-height:1.02;letter-spacing:-.04em;font-weight:800;margin:0;text-wrap:balance}
+.orig p{margin:0 0 14px;font-size:16.5px;line-height:1.65}
+.orig .top p:last-child,.orig .dif p:last-child{margin-bottom:0}
+.orig .dif{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0}
+.orig .dif>li{display:grid;grid-template-columns:56px minmax(0,.75fr) minmax(0,1.45fr);gap:clamp(14px,3vw,40px);padding:clamp(22px,2.6vw,32px) 0;border-top:1.5px solid #d6d6d2}
+.orig .dif .n{font-weight:800;color:var(--b);font-size:15px;line-height:1.7}
+.orig .dif h4{font-size:clamp(21px,2vw,26px);line-height:1.15;letter-spacing:-.025em;margin:0;font-weight:800;text-wrap:balance}
+.orig .cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 0}
+.orig .cmp div{border:1.5px solid #c8c8c4;border-radius:14px;padding:14px 14px 16px}
+.orig .cmp small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:8px}
+.orig .cmp b{display:block;font-size:15.5px;line-height:1.25;letter-spacing:-.01em}
+.orig .cmp span{display:block;font-size:14px;color:#555;margin-top:6px;line-height:1.45}
+.orig .cmp .us{background:var(--b);border-color:var(--b);color:#fff}
+.orig .cmp .us small{color:#fff;text-transform:none;letter-spacing:0;font-size:13px}.orig .cmp .us small i{font-style:normal;color:var(--g)}
+.orig .cmp .us span{color:#dcdcff}
+.orig .end{margin-top:clamp(30px,4vw,52px);background:var(--k);color:#fff;border-radius:22px;padding:clamp(26px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:end}
+.orig .end h3 b{color:var(--g)}
+.orig .end p{color:#d6d6d6}
+.orig .end .sig{color:#fff;font-weight:800;margin:0}
+@media(max-width:760px){.vb .lede{font-size:16px}.vb .lede mark{font-size:clamp(13px,4vw,16px);padding:4px 10px}.orig .top,.orig .end{grid-template-columns:1fr}.orig .dif>li{grid-template-columns:1fr;gap:8px}.orig .dif .n{line-height:1}.orig .cmp{grid-template-columns:1fr}.orig p{font-size:16px}}
 </style>
 <section class="mani vb" id="hub">
  <div class="wrap">
   <h2 class="hub" data-e="hub-1">Nós escoltamos a sua marca<span class="d">.</span></h2>
   <p class="lede" data-e="hub-4">Sabe aquele modelo de agência com uma pessoa cuidando de vinte perfis e post saindo só pra cumprir calendário?<br><mark>A escolta<b>*</b> nasceu pra fazer diferente.</mark></p>
-  <div class="stagecard">
-   <canvas id="run" tabindex="0" aria-label="Joguinho: o e come os asteriscos e foge dos B.O.s trocando de faixa. Toque ou use as setas."></canvas>
-   <p class="ft" data-e="hub-3">O <b>e</b> come os asteriscos e foge dos B.O.s pela sua marca · toque ou use <kbd>↑</kbd> <kbd>↓</kbd></p>
-  </div>
-  <div class="cols">
-   <p data-e="hub-5">Aqui, cada marca tem um colaborador dedicado à sua conta, que entende o negócio e cuida da operação de perto. A partir daí, especialistas do nosso próprio time, em cada área, se juntam pra montar um marketing completo, do planejamento à execução. Atendemos marcas de todos os portes, no Brasil inteiro, 100% online.</p>
-   <p data-e="hub-6">Sobra espaço pra pensar antes de fazer. Porque a gente não quer que a sua marca tenha só um monte de posts. A gente quer que cada coisa tenha um porquê.</p>
+  <div class="orig">
+   <div class="top">
+    <div>
+     <p class="kick" data-e="hub-7">de onde veio a escolta*</p>
+     <h3 data-e="hub-8">A gente também é empresário. E sabe como é difícil contratar.</h3>
+    </div>
+    <div>
+     <p data-e="hub-9">A escolta* nasceu de um incômodo com o jeito convencional de fazer agência. A gente sabe o que é investir no próprio negócio, confiar em alguém pra cuidar dele e esperar retorno. Sabe também como é raro encontrar quem trate a sua marca com o mesmo cuidado que você.</p>
+     <p data-e="hub-10">Por isso a régua aqui é alta. A ideia sempre foi uma só: entregar pro cliente o marketing que a gente gostaria de contratar.</p>
+    </div>
+   </div>
+   <ol class="dif">
+    <li><span class="n">01</span><h4 data-e="hub-11">Sem escopo engessado.</h4><div><p data-e="hub-12">Na agência tradicional, tudo vira escopo. Apareceu uma demanda fora da lista, vira orçamento novo, e a sua marca fica parada esperando. Aqui a gente olha pro que o seu negócio precisa agora e ajusta o caminho junto com você. O plano existe pra servir a marca, não o contrário.</p></div></li>
+    <li><span class="n">02</span><h4 data-e="hub-13">Uma pessoa dedicada à sua marca.</h4><div><p data-e="hub-14">Tem dois modelos que a gente não segue. Uma pessoa pra vários perfis vira linha de produção: ela cumpre a demanda, fecha a tarefa e passa pra próxima, sem tempo de pensar no seu objetivo. Várias pessoas pra um perfil viram ruído: cada um puxa pra um lado, e fica difícil alinhar o que realmente funciona praquela marca.</p><p data-e="hub-15">Na escolta*, cada cliente tem um colaborador dedicado, que conhece o seu negócio de perto e responde pelo resultado. Os especialistas do nosso próprio time entram em cada área, mas a visão é uma só.</p>
+     <div class="cmp" aria-label="Comparação de modelos">
+      <div><small>modelo comum</small><b>1 pessoa, vários perfis</b><span>Cumpre demanda. Não pensa no objetivo.</span></div>
+      <div><small>modelo comum</small><b>Várias pessoas, 1 perfil</b><span>Muita mão, pouco alinhamento.</span></div>
+      <div class="us"><small>escolta<i>*</i></small><b>1 pessoa dedicada + time de especialistas</b><span>Uma visão só, focada no seu objetivo.</span></div>
+     </div></div></li>
+    <li><span class="n">03</span><h4 data-e="hub-16">Rigor de quem também contrata.</h4><div><p data-e="hub-17">A gente trata o seu investimento como trataria o nosso. Antes de fazer, a gente pensa: cada post, cada vídeo e cada campanha tem um porquê. O que chega até você é o melhor que a gente consegue fazer, não o suficiente pra fechar a tarefa.</p></div></li>
+   </ol>
+   <div class="end">
+    <h3 data-e="hub-18">É por isso que quem entra, fica<b>.</b></h3>
+    <div><p data-e="hub-19">Nossos clientes estão com a gente há anos, e a taxa de aprovação das nossas entregas é alta. Atendemos marcas de todos os portes, no Brasil inteiro, 100% online.</p><p class="sig" data-e="hub-20">Sua marca nunca caminha sozinha.</p></div>
+   </div>
   </div>
  </div>
 </section>
@@ -541,63 +572,8 @@ escK.addEventListener('click',press);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').open&&scrollY<innerHeight){e.preventDefault();press()}});
 
 
-/* ---------- joguinho: escoltando ---------- */
+/* ---------- manifesto ---------- */
 const mani=document.querySelector('.mani');new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){mani.classList.add('in');o.disconnect()}}),{threshold:.3}).observe(mani);
-{
-const cv=$('run'),cx=cv.getContext('2d');
-const P=id=>new Path2D(document.getElementById(id).getAttribute('d'));
-const PE=P('pe'),PA=P('pa');
-const MSG=['cadê o post?','freela sumiu','refação!','prazo!','briefing?','urgente!!','B.O.'];
-let W=0,H=0,DPR=1,S=40;
-const G={st:'idle',score:0,best:0,lane:0,ly:0,items:[],sp:0,t:0,next:0,pops:[],munch:0,bob:0};
-const lanes=()=>[H*.36,H*.74],PX=()=>Math.max(56,W*.12);
-function size(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);S=Math.max(34,Math.min(50,H*.2))}
-let AC=null,BUF=null;
-function snd(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();fetch('snd/pulo.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{BUF=b}).catch(()=>{})}
- if(AC.state==='suspended')AC.resume();if(!BUF)return;const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=.25;src.buffer=BUF;src.connect(g).connect(AC.destination);src.start()}catch(e){}}
-function reset(){Object.assign(G,{score:0,lane:0,ly:0,items:[],sp:Math.max(230,W*.26),t:0,next:.6,pops:[],munch:0})}
-function step(dt){if(G.st!=='play')return;G.t+=dt;G.sp=Math.min(W*.55+260,Math.max(230,W*.26)+G.t*9);G.bob+=dt*G.sp/(S*.9);G.munch=Math.max(0,G.munch-dt);
- G.ly+=(G.lane-G.ly)*Math.min(1,dt*16);
- G.next-=dt;if(G.next<=0){const bo=Math.random()<.34&&G.t>1.2;cx.font=`800 ${Math.max(11,S*.3)}px "Open Sans",sans-serif`;const txt=MSG[Math.floor(Math.random()*MSG.length)];
-  G.items.push({x:W+60,lane:Math.random()<.5?0:1,bo,txt,w:cx.measureText(txt).width+S*.6});G.next=(.42+Math.random()*.43)*(300/G.sp)*1.6}
- const [y0,y1]=lanes(),px=PX(),r=S/2;
- for(const it of G.items){it.x-=G.sp*dt;if(it.done)continue;const same=Math.abs(it.lane-G.ly)<.5;
-  if(same&&(it.bo?(it.x-it.w/2<px+r*.8&&it.x+it.w/2>px-r*.8):Math.abs(it.x-px)<r*.9)){
-   if(it.bo){G.st='over';G.best=Math.max(G.best,G.score);return}
-   it.done=1;G.score++;G.munch=.16;for(let i=0;i<6;i++)G.pops.push({x:px+r*.7,y:it.lane?y1:y0,vx:40+Math.random()*80,vy:-90+Math.random()*130,l:.4})}}
- G.items=G.items.filter(i=>i.x>-120&&!(i.done&&!i.bo));
- for(const q of G.pops){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt}G.pops=G.pops.filter(q=>q.l>0)}
-function ast(x,y,d,col){cx.save();cx.translate(x,y);cx.scale(d/100,d/100);cx.fillStyle=col;cx.fill(PA);cx.restore()}
-function bubble(x,y,it){const fs=Math.max(11,S*.3),w=it.w,h=fs*2;cx.save();cx.translate(x,y);cx.font=`800 ${fs}px "Open Sans",sans-serif`;
- cx.fillStyle='#fff';cx.strokeStyle='#0a0a0a';cx.lineWidth=2;cx.beginPath();cx.roundRect(-w/2,-h/2,w,h,h*.35);cx.fill();cx.stroke();
- cx.beginPath();cx.moveTo(-w*.18,h/2-1);cx.lineTo(-w*.28,h/2+fs*.55);cx.lineTo(-w*.05,h/2-1);cx.fill();cx.stroke();
- cx.fillStyle='#0a0a0a';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(it.txt,0,1);cx.restore()}
-function draw(){cx.clearRect(0,0,W,H);const [y0,y1]=lanes(),px=PX(),r=S/2;
- cx.strokeStyle='#cfcfca';cx.lineWidth=1.5;cx.setLineDash([6,8]);for(const y of[y0,y1]){cx.beginPath();cx.moveTo(0,y+r+7);cx.lineTo(W,y+r+7);cx.stroke()}cx.setLineDash([]);
- for(const it of G.items){const y=it.lane?y1:y0;if(it.bo)bubble(it.x,y,it);else ast(it.x,y,S*.42,'#0000ff')}
- for(const q of G.pops){cx.globalAlpha=q.l/.4;ast(q.x,q.y,9,'#0000ff');cx.globalAlpha=1}
- const y=y0+(y1-y0)*G.ly,hop=G.st==='play'?Math.abs(Math.sin(G.bob))*S*.06:0,sq=G.munch?1+G.munch*1.4:1;
- cx.save();cx.translate(px,y-hop);cx.rotate(G.st==='play'?Math.sin(G.bob)*.08:0);cx.scale(S/100*sq,S/100/sq);cx.fillStyle='#0a0a0a';cx.fill(PE,'evenodd');cx.restore();
- cx.fillStyle='rgba(0,0,0,.08)';cx.beginPath();cx.ellipse(px,y+r+3,r*.75,3,0,0,7);cx.fill();
- if(G.st==='play'||G.best){cx.fillStyle='#888';cx.font='600 13px "Open Sans",sans-serif';cx.textAlign='right';cx.textBaseline='top';cx.fillText(`asteriscos ${String(G.score).padStart(3,'0')}${G.best?'  ·  recorde '+G.best:''}`,W-6,4)}
- if(G.st!=='play'){cx.fillStyle='rgba(243,243,241,.84)';cx.fillRect(0,0,W,H);cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#0a0a0a';
-  const big=Math.min(26,W/16),sm=Math.min(15,W/28);cx.font=`800 ${big}px "Open Sans",sans-serif`;
-  cx.fillText(G.st==='over'?`${G.score} asteriscos!`:'Toque pra começar',W/2,H/2-big*.4);
-  cx.font=`600 ${sm}px "Open Sans",sans-serif`;cx.fillStyle='#666';cx.fillText(G.st==='over'?'Um B.O. te pegou · toque pra jogar de novo':'Coma os asteriscos e fuja dos B.O.s trocando de faixa',W/2,H/2+big*.75)}}
-let lastT=0,vis=false,raf=0;
-function loop(ts){raf=0;const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;step(dt);draw();if(G.st==='play'&&vis&&!document.hidden)raf=requestAnimationFrame(loop)}
-function start(){if(!raf&&G.st==='play'){lastT=performance.now();raf=requestAnimationFrame(loop)}}
-function input(e,dir){if(e)e.preventDefault();if(G.st!=='play'){snd();reset();G.st='play';start();return}
- const nl=dir==null?1-G.lane:dir;if(nl!==G.lane){G.lane=nl;snd()}}
-cv.addEventListener('pointerdown',e=>input(e));
-const keyDir=k=>k==='ArrowUp'||k==='w'||k==='W'?0:k==='ArrowDown'||k==='s'||k==='S'?1:k===' '||k==='Enter'?null:undefined;
-cv.addEventListener('keydown',e=>{const d=keyDir(e.key);if(d!==undefined)input(e,d)});
-addEventListener('keydown',e=>{const d=keyDir(e.key);if(d!==undefined&&e.key!=='Enter'&&G.st==='play'&&vis&&document.activeElement===document.body){const r=cv.getBoundingClientRect();if(r.top>0&&r.bottom<innerHeight)input(e,d)}});
-new ResizeObserver(()=>{size();if(!raf)draw()}).observe(cv);
-new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)start()},{threshold:.1}).observe(cv);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vis)start()});
-size();reset();draw();
-}
 
 /* ---------- teclado de serviços ---------- */
 const SV=[
