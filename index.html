@@ -233,21 +233,15 @@ window.ESC_TRACK={ga4:'',pixel:''};
 .out p{margin:0 0 12px;font-size:18px}
 .out ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 .out li{background:var(--w);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:600}
-@media(max-width:860px){.svc .head,.out{grid-template-columns:1fr}.kb{grid-template-columns:repeat(2,minmax(0,1fr))}.kb .key,.kb .key.w4,.kb .key.w5,.kb .key.w7{grid-column:span 1}}
+@media(max-width:860px){.svc .head,.out{grid-template-columns:1fr}.kb{grid-template-columns:repeat(2,minmax(0,1fr))}.kb .key,.kb .key.w4,.kb .key.w5,.kb .key.w6,.kb .key.w7{grid-column:span 1}}
 </style>
-<section class="svc" id="servicos" hidden style="display:none">
- <div class="wrap">
-  <div class="head"><h2 class="h2" data-e="servicos-1">O teclado da escolta<span style="color:var(--b)">*</span></h2><p class="lead" data-e="servicos-2">Cada tecla é uma frente que a gente toca. Aperta uma pra ver o que entra nela. Juntas, viram o seu time de marketing inteiro.</p></div>
-  <div class="kb" id="kb" role="group" aria-label="Serviços"></div>
-  <div class="out" id="out" aria-live="polite"></div>
- </div>
-</section>
+
 
 <!-- PLANOS -->
 <style>
 .plans{background:var(--b);color:#fff;padding:clamp(70px,9vw,130px) 0}
 .plans .wrap>.h2,.plans .wrap>.lead{text-align:center;margin-inline:auto}
-.pg{margin:52px auto 0;max-width:1160px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.45fr) minmax(0,1.1fr);gap:clamp(14px,1.8vw,24px);align-items:stretch}
+.pg{margin:52px auto 0;max-width:1160px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:clamp(14px,1.8vw,24px);align-items:stretch}
 .pk{position:relative;border-radius:28px;background:linear-gradient(180deg,#f2f2f6,#c3c3d2);color:var(--k);padding:10px 10px 22px;box-shadow:0 14px 0 #00007a,0 30px 50px rgba(0,0,40,.4);display:flex;flex-direction:column}
 .pk .face{background:linear-gradient(170deg,#fff,#eeeef3);border-radius:21px;padding:clamp(22px,2.2vw,30px);flex:1;display:flex;flex-direction:column}
 .pk .kl{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -265,6 +259,7 @@ window.ESC_TRACK={ga4:'',pixel:''};
 .pk.main ul{border-color:#333}.pk.main li::before{color:var(--g)}
 .pk.main .btn{background:var(--g);color:var(--k)}
 .pk .tag{display:inline-block;align-self:flex-start;background:var(--g);color:var(--k);font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px;margin-top:16px}
+.mk{margin:72px auto 0;max-width:1080px;text-align:center}.mk h3{font-size:clamp(28px,3vw,42px);letter-spacing:-.035em;line-height:1.05;margin:0 0 8px}.mk>p{margin:0 auto;color:#d6d6ff;max-width:34em}.mk .kb{margin-top:34px;text-align:center}.kb .key.w6{grid-column:span 6}.mk .kb .cap{color:var(--k)}@media(max-width:860px){.mk .kb{grid-template-columns:repeat(2,minmax(0,1fr))}.mk .kb .key{grid-column:span 1!important}.mk .kb .cap{min-height:86px;padding:8px 10px 16px}}.mk .out{color:var(--k);text-align:left;box-shadow:8px 8px 0 #00007a;border-color:#00007a}.mk .out .hint{grid-column:1/-1;margin:0;font-size:18px;color:#555;text-align:center}.mkbar{margin:22px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 18px}.mkbar span{font-weight:700;color:#fff;max-width:40em}.mkbar .btn{background:var(--g);color:var(--k)}
 .solo{margin:64px auto 0;max-width:980px;text-align:center}
 .solo h3{font-size:clamp(26px,2.8vw,38px);letter-spacing:-.035em;line-height:1.05;margin:0 0 8px}
 .solo p{margin:0 0 24px;color:#d6d6ff}
@@ -279,7 +274,11 @@ window.ESC_TRACK={ga4:'',pixel:''};
   <h2 class="h2" data-e="planos-1">Escolha o tamanho da tecla.</h2>
   <p class="lead" data-e="planos-2">Três formatos de parceria, do ajuste pontual ao marketing inteiro resolvido. Quanto maior a tecla, mais a gente segura.</p>
   <div class="pg" id="pg"></div>
-  <div class="solo"><h3 data-e="planos-3">Ou aperta só a tecla que você precisa.</h3><p data-e="planos-4">Tudo o que a gente faz também pode ser contratado por projeto.</p><ul id="solo"></ul></div>
+  <div class="mk"><h3 data-e="planos-3">Ou monta o seu teclado.</h3><p data-e="planos-4">12 teclas, um time só. Toca nas que a sua marca precisa e a gente monta a proposta.</p>
+   <div class="kb" id="kb" role="group" aria-label="Serviços da escolta"></div>
+   <div class="out" id="out" aria-live="polite"></div>
+   <div class="mkbar" id="mkbar" hidden><span id="mksel"></span><a class="btn" id="mkgo" target="_blank" rel="noopener">Quero essas teclas</a></div>
+  </div>
   <div class="note"><p style="margin:0;font-size:18px" data-e="planos-5">Não sabe qual tecla é a sua? A gente te ajuda a escolher numa conversa rápida.</p><a class="btn" href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Quero%20ajuda%20pra%20escolher%20o%20plano%20certo." target="_blank" rel="noopener">Me ajuda a escolher</a></div>
  </div>
 </section>
@@ -609,33 +608,37 @@ const mani=document.querySelector('.mani');new IntersectionObserver((es,o)=>es.f
 
 /* ---------- teclado de serviços ---------- */
 const SV=[
- {k:'Estratégia',s:'planejamento',w:'',d:'Antes de fazer, a gente pensa. Posicionamento, objetivos claros, campanhas 360 e um plano que conecta todas as frentes.',t:['Diagnóstico','Posicionamento','Campanhas 360','Calendário']},
- {k:'Redes sociais',s:'social media',w:'',d:'Redes consistentes, bonitas e com cara de marca. Planejamento editorial, posts, stories, copy e storytelling.',t:['Calendário editorial','Posts e carrosséis','Stories','Copy e legendas']},
- {k:'Edição de vídeo',s:'reels e mais',w:'',d:'Reels, vídeos comerciais, UGC, podcast e vídeos com IA, do roteiro à edição, com gancho forte e CTA no lugar certo.',t:['Roteiro','Reels e cortes','Podcast','Vídeo com IA']},
- {k:'Design',s:'direção criativa',w:'',d:'Posts, carrosséis, peças de campanha e identidade visual. Design que faz a pessoa parar de rolar o feed.',t:['Identidade','Carrosséis','Criativos','Materiais impressos']},
+ {k:'Estratégia',s:'planejamento',w:'',d:'Antes de fazer, a gente pensa. Posicionamento, objetivos claros, campanhas 360 e um plano que conecta todas as frentes.',t:['Diagnóstico','Posicionamento','Campanhas 360','Metas']},
+ {k:'Redes sociais',s:'social media',w:'',d:'Redes consistentes, bonitas e com cara de marca: calendário editorial, posts, stories e gestão do perfil.',t:['Calendário editorial','Posts e carrosséis','Stories','Gestão do perfil']},
+ {k:'Edição de vídeo',s:'reels e mais',w:'',d:'Reels, vídeos comerciais, UGC e vídeos com IA, com gancho forte e CTA no lugar certo.',t:['Reels e cortes','Vídeo comercial','Vídeo com IA','Legendas']},
+ {k:'Design',s:'peças e campanhas',w:'',d:'Posts, carrosséis, peças de campanha e materiais. Design que faz a pessoa parar de rolar o feed.',t:['Carrosséis','Criativos','Campanhas','Materiais impressos']},
+ {k:'Identidade visual',s:'a cara da marca',w:'w4',d:'Logo, cores, tipografia, mascote e manual: a marca reconhecível em qualquer lugar que aparecer.',t:['Logo','Paleta e tipografia','Mascote','Manual da marca']},
+ {k:'Copy e roteiro',s:'texto que vende',w:'w4',d:'Legendas, roteiros com bons ganchos, storytelling e textos de campanha, no tom certo da sua marca.',t:['Roteiros','Legendas','Storytelling','Textos de campanha']},
+ {k:'Tráfego pago',s:'Meta, Google, Pinterest',w:'w4',d:'Gestão de anúncios com estratégia e criativos que fazem o investimento render.',t:['Meta Ads','Google Ads','Pinterest Ads','Criativos para anúncio']},
  {k:'Creators e UGC',s:'influência',w:'w4',d:'A gente escreve o briefing, escolhe e conduz os creators e influencers que produzem para a sua marca.',t:['Briefing','Curadoria','Condução','Direito de imagem']},
- {k:'Tráfego pago',s:'Meta, Google, Pinterest',w:'w4',d:'Junto com a gestão de tráfego, a gente cuida da estratégia e dos criativos que fazem o investimento render.',t:['Meta Ads','Google Ads','Pinterest Ads','Criativos para anúncio']},
  {k:'Eventos',s:'do plano ao dia',w:'w4',d:'Fornecedores, time, cronograma, comunicação e cobertura. A gente lidera e faz o evento acontecer, antes, durante e depois.',t:['Produção','Fornecedores','Cobertura','Pós-evento']},
- {k:'Canais próprios',s:'WhatsApp e e-commerce',w:'w4',d:'Comunidades de WhatsApp, e-commerce e automações: canais da marca que vendem sem depender só de mídia paga.',t:['Comunidade VIP','E-commerce','Automações','Cupons de canal']},
- {k:'Criação de portfólio',s:'pra mostrar o que você faz',w:'w4',d:'Portfólios e apresentações da marca com conceito, texto e design: o material certo pra mostrar o seu trabalho e fechar negócio.',t:['Conceito','Texto','Design','Diagramação']},
- {k:'Podcast',s:'produção executiva',w:'w4',d:'Produção executiva de podcast: formato, pauta, convidados, captação, cortes e trailer, pra o projeto ter cara de marca.',t:['Formato e pauta','Captação','Cortes','Trailer']}
+ {k:'Canais próprios',s:'WhatsApp e e-commerce',w:'w4',d:'Comunidades de WhatsApp, e-commerce e automações: canais que vendem sem depender só de mídia paga.',t:['Comunidade VIP','E-commerce','Automações','Cupons de canal']},
+ {k:'Portfólio',s:'pra fechar negócio',w:'w6',d:'Portfólios e apresentações com conceito, texto e design: o material certo pra mostrar o seu trabalho e fechar negócio.',t:['Conceito','Texto','Design','Diagramação']},
+ {k:'Podcast',s:'produção executiva',w:'w6',d:'Formato, pauta, convidados, captação, cortes e trailer, pra o projeto ter cara de marca.',t:['Formato e pauta','Captação','Cortes','Trailer']}
 ];
-const kb=$('kb'),out=$('out');
-kb.innerHTML=SV.map((s,i)=>`<button class="key ${s.w}" data-i="${i}" aria-pressed="${i===0}"><span class="cap"><b>${esc(s.k)}</b><small>${esc(s.s)}</small></span></button>`).join('');
-function showSv(i){const s=SV[i];kb.querySelectorAll('.key').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
- out.innerHTML=`<h3>${esc(s.k)}<span style="color:var(--b)">*</span></h3><div><p>${esc(s.d)}</p><ul>${s.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
-kb.addEventListener('click',e=>{const b=e.target.closest('.key');if(b)showSv(+b.dataset.i)});
-showSv(0);
+const kb=$('kb'),out=$('out'),SEL=new Set();
+kb.innerHTML=SV.map((s,i)=>`<button type="button" class="key ${s.w}" data-i="${i}" aria-pressed="false"><span class="cap"><b>${esc(s.k)}</b><small>${esc(s.s)}</small></span></button>`).join('');
+out.innerHTML='<p class="hint">Toca numa tecla pra ver o que entra nela.</p>';
+function showSv(i){const s=SV[i];out.innerHTML=`<h3>${esc(s.k)}<span style="color:var(--b)">*</span></h3><div><p>${esc(s.d)}</p><ul>${s.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
+kb.addEventListener('click',e=>{const b=e.target.closest('.key');if(!b)return;const i=+b.dataset.i;
+ if(SEL.has(i))SEL.delete(i);else SEL.add(i);b.setAttribute('aria-pressed',SEL.has(i));showSv(i);
+ const ns=[...SEL].sort((a,b)=>a-b).map(j=>SV[j].k);$('mkbar').hidden=!ns.length;
+ $('mksel').textContent=ns.length?`${ns.length} tecla${ns.length>1?'s':''}: ${ns.join(', ')}`:'';
+ $('mkgo').href=wa('Oi, Escolta! Montei meu teclado no site e quero conversar sobre: '+ns.join(', ')+'.')});
 
 /* ---------- planos ---------- */
 const PL=[
- {kl:'enter ↵',k:'Social Media',tag:'Mensal',one:'Redes consistentes, bonitas e com cara de marca.',li:['Planejamento e calendário editorial','Posts e stories','Edição de vídeo (reels e cortes)','Copy, legendas e storytelling','Roteiros com bons ganchos (adicional)'],m:'Quero o plano de Social Media',bl:'Quero Social Media'},
  {kl:'espaço',k:'Marketing 360',tag:'O mais completo',one:'A marca inteira, de ponta a ponta: estratégia, conteúdo e execução. Tudo do Social Media e mais:',li:['Estratégia e campanhas 360','Tráfego pago (Meta, Google e Pinterest Ads)','Design e direção criativa','Edição de vídeo','Eventos e projetos','Produção executiva de podcast','Creators, influencers e UGC','Criativos para tráfego','Gestão e organização do time'],m:'Quero o Marketing 360',bl:'Quero o Marketing 360',main:1},
+ {kl:'enter ↵',k:'Social Media',tag:'Mensal',one:'Redes consistentes, bonitas e com cara de marca.',li:['Planejamento e calendário editorial','Posts e stories','Edição de vídeo (reels e cortes)','Copy, legendas e storytelling','Roteiros com bons ganchos (adicional)'],m:'Quero o plano de Social Media',bl:'Quero Social Media'},
  {kl:'tab',k:'Organização de Perfil',tag:'Pontual',one:'Seu perfil pronto pra ser encontrado e passar confiança.',li:['Bio e @ otimizados para a busca','Foto de perfil e logo','Destaques organizados','3 posts fixados','Agregador de links'],m:'Quero organizar meu perfil',bl:'Organizar meu perfil'}
 ];
 $('pg').innerHTML=PL.map(p=>`<article class="pk${p.main?' main':''}"><div class="face"><span class="kl"><span>${esc(p.kl)}</span><span>${esc(p.tag)}</span></span>${p.main?'<span class="tag">Tecla maior, menos B.O.</span>':''}<h3>${esc(p.k)}</h3><p class="one">${esc(p.one)}</p><ul>${p.li.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="btn" href="${wa('Oi, Escolta! '+p.m+'.')}" target="_blank" rel="noopener">${esc(p.bl)}</a></div></article>`).join('');
 
-$('solo').innerHTML=['Estratégia','Redes sociais','Eventos','Tráfego pago','Design','Criação de portfólio','Edição de vídeo','Produção executiva de podcast','Creators e UGC','Canais próprios'].map(x=>`<li><a href="${wa('Oi, Escolta! Tenho interesse em: '+x+'.')}" target="_blank" rel="noopener">${esc(x)}</a></li>`).join('');
 /* ---------- resultados ---------- */
 const RS=[
  {tg:'Instagram · conteúdo e creators',n:'1,1',u:'mi',h:'visualizações em um mês',p:'+17,2% no período. 305 mil contas alcançadas (+72,8%) e cerca de 81% das views vindas de quem ainda não seguia.',ev:['ig-views','ig-alc','ig-seg','ig-nseg','ig-liq','ig-chart','ig-int','ig-perfil'],ec:'Recortes do painel do Instagram, 30/10 a 28/11/2026.',b:1},
