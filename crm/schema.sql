@@ -311,3 +311,11 @@ grant select, insert, update, delete on public.pessoas to authenticated;
 -- currículos e contratos das pessoas: só a dona abre
 drop policy if exists midia_pessoas on storage.objects; create policy midia_pessoas on storage.objects as restrictive for all to authenticated
   using (bucket_id <> 'midia' or name not like 'pessoas/%' or public.e_dona()) with check (bucket_id <> 'midia' or name not like 'pessoas/%' or public.e_dona());
+
+-- Ajustes de segurança e performance (dez/2026, aplicados direto no Supabase)
+revoke execute on function public.e_dona() from public, anon;
+revoke execute on function public.e_membro() from public, anon;
+revoke execute on function public.minhas_areas() from public, anon;
+revoke execute on function public.novo_usuario() from public, anon, authenticated;
+-- + índices nas chaves estrangeiras, auth.uid() via (select auth.uid()) nas políticas
+-- e políticas separadas por ação em areas e clientes (migração "ajustes_seguranca_performance")
