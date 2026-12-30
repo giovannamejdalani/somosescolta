@@ -319,3 +319,17 @@ revoke execute on function public.minhas_areas() from public, anon;
 revoke execute on function public.novo_usuario() from public, anon, authenticated;
 -- + índices nas chaves estrangeiras, auth.uid() via (select auth.uid()) nas políticas
 -- e políticas separadas por ação em areas e clientes (migração "ajustes_seguranca_performance")
+
+-- ESCRITÓRIO (avatares, decoração, fichas das marcas e entregas da equipe de IA; só a dona vê)
+create table if not exists public.escritorio (
+  id text primary key,
+  tipo text not null check (tipo in ('agente','marca','cfg','entrega')),
+  dados jsonb not null default '{}',
+  criado_em timestamptz not null default now()
+);
+create index if not exists escritorio_tipo_idx on public.escritorio (tipo, criado_em desc);
+alter table public.escritorio enable row level security;
+create policy esc_all on public.escritorio for all to authenticated using ((select public.e_dona())) with check ((select public.e_dona()));
+revoke all on public.escritorio from anon;
+grant select, insert, update, delete on public.escritorio to authenticated;
+-- a IA passa pela Edge Function "escritorio", que lê a chave ANTHROPIC_API_KEY dos segredos do Supabase

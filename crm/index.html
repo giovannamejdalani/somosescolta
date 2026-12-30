@@ -195,7 +195,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 <body>
 <div id="root"></div>
 <script type="module">
-const VER='11';
+const VER='12';
 const chkVer=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.ov'))location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{});
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
@@ -270,7 +270,7 @@ SB.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){authView('nova');r
 
 /* ================= SHELL ================= */
 function navItems(){
- const d=isDona();const it=[['inicio','⌂','Início'],['minha',d?'★':'✓',d?'Minha área':'Minhas tarefas'],['chat','💬','Chat'],['reunioes','☎','Reuniões']];
+ const d=isDona();const it=[['inicio','⌂','Início'],['minha',d?'★':'✓',d?'Minha área':'Minhas tarefas'],['chat','💬','Chat'],['reunioes','☎','Reuniões'],...(d?[['escritorio','✱','Escritório']]:[])];
  const ar=ST.areas.filter(a=>d||ST.me.areas.includes(a.id));
  return {it,ar,d}}
 function shell(){
@@ -294,11 +294,12 @@ addEventListener('hashchange',()=>{if(ST.me){const v=location.hash.slice(1)||'in
 function go(v){if(location.hash.slice(1)!==v)location.hash=v;render(v)}
 async function render(v){
  ST.cur=v;$$('.nav').forEach(n=>n.setAttribute('aria-current',n.dataset.v===v?'page':'false'));
- const m0=$('#main');if(!m0)return;const m=m0.cloneNode(false);m0.replaceWith(m);m.innerHTML='<p class="muted">Carregando…</p>';
+ const m0=$('#main');if(!m0)return;const m=m0.cloneNode(false);m.className='main';m0.replaceWith(m);m.innerHTML='<p class="muted">Carregando…</p>';
  const ci=v.indexOf(':'),k=ci<0?v:v.slice(0,ci),arg=ci<0?undefined:v.slice(ci+1);
- const V={inicio,minha,chat:chatView,area:areaView,agenda:agendaView,clientes:clientesView,leads:leadsView,contratos:contratosView,resultados:resultadosView,equipe:equipeView,reunioes:reunioesView,freelas:freelasView}[k];
- if(!V||(!isDona()&&['leads','contratos','resultados','equipe','freelas'].includes(k))){m.innerHTML='<div class="empty">Essa página não existe ou é só da Gio.</div>';return}
+ const V={inicio,minha,chat:chatView,area:areaView,agenda:agendaView,clientes:clientesView,leads:leadsView,contratos:contratosView,resultados:resultadosView,equipe:equipeView,reunioes:reunioesView,freelas:freelasView,escritorio:escritorioAba}[k];
+ if(!V||(!isDona()&&['leads','contratos','resultados','equipe','freelas','escritorio'].includes(k))){m.innerHTML='<div class="empty">Essa página não existe ou é só da Gio.</div>';return}
  try{await V(m,arg)}catch(e){console.error(e);m.innerHTML='<div class="empty">Não deu pra carregar. Tenta de novo.</div>'}}
+const escritorioAba=async m=>(await import('./escritorio.js?v='+VER)).escritorioView(m,{SB,ST,toast,taskModal,nome,hoje,C,fl,txa,sel});
 const head=(t,btns='')=>`<div class="top"><h1>${t}<span class="dot">.</span></h1>${btns}</div>`;
 
 /* ================= MODAL / FORM ================= */
