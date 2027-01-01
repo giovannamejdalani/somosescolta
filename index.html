@@ -245,11 +245,11 @@ window.ESC_TRACK={ga4:'',pixel:''};
 .sv2-hd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:end;margin-bottom:clamp(40px,5vw,70px)}
 .sv2-hd .lead{margin:0;color:#d6d6ff;max-width:26em;justify-self:end}
 .sv2-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(28px,4vw,64px);counter-reset:sv}
-.sv2-list li{counter-increment:sv;display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:22px 0 24px;border-top:1px solid rgba(255,255,255,.22)}
-.sv2-list li::before{content:counter(sv,decimal-leading-zero);grid-row:span 2;font-size:13px;font-weight:700;color:var(--g);padding-top:7px;letter-spacing:.04em}
+.sv2-list li{counter-increment:sv;display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;border-top:1px solid rgba(255,255,255,.22)}.sv2-list li a{display:block;padding:22px 0 24px;color:inherit;text-decoration:none}.sv2-list .go{display:inline-block;color:var(--g);opacity:0;transform:translateX(-6px);transition:.25s}.sv2-list li a:hover .go,.sv2-list li a:focus-visible .go{opacity:1;transform:none}.sv2-list li a:focus-visible{outline:2px solid var(--g);outline-offset:4px}
+.sv2-list li::before{content:counter(sv,decimal-leading-zero);padding-top:29px!important;font-size:13px;font-weight:700;color:var(--g);padding-top:7px;letter-spacing:.04em}
 .sv2-list h3{margin:0;font-size:clamp(21px,1.9vw,27px);letter-spacing:-.03em;line-height:1.15;font-weight:800;transition:transform .25s}
 .sv2-list p{margin:0;font-size:15.5px;line-height:1.5;color:#cfd0ff;max-width:34em}
-.sv2-list li:hover h3{transform:translateX(6px)}
+.sv2-list li:hover h3{transform:translateX(6px)}.sv2-list li:hover p{color:#fff}
 .sv2-fm{margin-top:clamp(60px,7vw,100px)}
 .sv2-fl{margin:0 0 18px;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--g)}
 .sv2-fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid #fff}
@@ -298,12 +298,9 @@ window.ESC_TRACK={ga4:'',pixel:''};
  <div class="wrap">
   <div class="sv2-hd">
    <h2 class="h2" data-e="planos-1">Nossos serviços<span class="ast">*</span></h2>
-   <p class="lead" data-e="planos-2">Um time inteiro de marketing, num lugar só. Você escolhe o quanto a gente segura.</p>
+   <p class="lead" data-e="planos-2">Um time inteiro de marketing, num lugar só. Toca no serviço e fala direto com a gente no WhatsApp.</p>
   </div>
   <ol class="sv2-list" id="svl"></ol>
-  <div class="sv2-fm">
-   <p class="sv2-fl" data-e="planos-3">Formatos de parceria</p>
-   <div class="sv2-fg" id="svf"></div>
   </div>
   <p class="sv2-help"><a href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Quero%20ajuda%20pra%20escolher%20o%20formato%20certo." target="_blank" rel="noopener" data-e="planos-5">Não sabe por onde começar? A gente te ajuda a escolher →</a></p>
  </div>
@@ -606,7 +603,7 @@ const SV=[
  {k:'Portfólio',s:'pra fechar negócio',w:'w6',d:'Portfólios e apresentações com conceito, texto e design: o material certo pra mostrar o seu trabalho e fechar negócio.',t:['Conceito','Texto','Design','Diagramação']},
  {k:'Podcast',s:'produção executiva',w:'w6',d:'Formato, pauta, convidados, captação, cortes e trailer, pra o projeto ter cara de marca.',t:['Formato e pauta','Captação','Cortes','Trailer']}
 ];
-$('svl').innerHTML=SV.map(x=>`<li><h3>${esc(x.k)}</h3><p>${esc(x.d)}</p></li>`).join('');
+$('svl').innerHTML=SV.map(x=>`<li><a href="${wa('Oi, Escolta! Vim pelo site e quero saber mais sobre '+x.k+'.')}" target="_blank" rel="noopener"><h3>${esc(x.k)} <span class="go" aria-hidden="true">→</span></h3><p>${esc(x.d)}</p></a></li>`).join('');
 
 /* ---------- planos ---------- */
 const PL=[
@@ -614,12 +611,7 @@ const PL=[
  {kl:'enter ↵',k:'Social Media',tag:'Mensal',one:'Redes consistentes, bonitas e com cara de marca.',li:['Planejamento e calendário editorial','Posts e stories','Edição de vídeo (reels e cortes)','Copy, legendas e storytelling','Roteiros com bons ganchos (adicional)'],m:'Quero o plano de Social Media',bl:'Quero Social Media'},
  {kl:'tab',k:'Organização de Perfil',tag:'Pontual',one:'Seu perfil pronto pra ser encontrado e passar confiança.',li:['Bio e @ otimizados para a busca','Foto de perfil e logo','Destaques organizados','3 posts fixados','Agregador de links'],m:'Quero organizar meu perfil',bl:'Organizar meu perfil'}
 ];
-const FM=[
- {t:'O mais completo',k:'Marketing 360',d:'A marca inteira, de ponta a ponta: estratégia, conteúdo, mídia e execução, com uma pessoa só falando com você.',m:'Quero o Marketing 360',main:1},
- {t:'Mensal',k:'Social Media',d:'Redes consistentes, bonitas e com cara de marca: calendário, posts, stories, reels e legendas.',m:'Quero o plano de Social Media'},
- {t:'Pontual',k:'Organização de Perfil',d:'Bio, destaques, posts fixados e link na bio: o perfil pronto pra ser encontrado e passar confiança.',m:'Quero organizar meu perfil'}
-];
-$('svf').innerHTML=FM.map(f=>`<article class="${f.main?'main':''}"><small>${esc(f.t)}</small><h3>${esc(f.k)}</h3><p>${esc(f.d)}</p><a href="${wa('Oi, Escolta! '+f.m+'.')}" target="_blank" rel="noopener">Quero esse →</a></article>`).join('');
+
 
 /* ---------- resultados ---------- */
 const RS=[
