@@ -102,7 +102,7 @@ window.ESC_TRACK={ga4:'',pixel:''};
 </style>
 <nav class="nav" id="nav" aria-label="Principal">
  <a class="logo" href="#topo" aria-label="escolta, início"><svg viewBox="-168 -52 290 104" aria-hidden="true"><use href="#emb"/></svg><span>escolta<b>*</b></span></a>
- <ul><li><a href="#planos">Planos</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#trabalhos">Trabalhos</a></li></ul>
+ <ul><li><a href="#planos">Serviços</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#trabalhos">Trabalhos</a></li></ul>
  <a class="btn" href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Vim%20pelo%20site%20e%20quero%20conversar." target="_blank" rel="noopener">Fale com a gente</a>
 </nav>
 
@@ -240,45 +240,30 @@ window.ESC_TRACK={ga4:'',pixel:''};
 <!-- PLANOS -->
 <style>
 .plans{background:var(--b);color:#fff;padding:clamp(70px,9vw,130px) 0}
-.pz{padding:clamp(70px,9vw,120px) 0;overflow:hidden}
-.pz .wrap{text-align:center}
-.pz-ey{font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--g);margin:0 0 12px}
-.pz .lead{margin:10px auto 0;color:#d6d6ff}
-.pz-sl{max-width:720px;margin:44px auto 0}
-.pz-sl input{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:99px;background:rgba(255,255,255,.22);outline:none;margin:0;cursor:pointer}
-.pz-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:10px;background:var(--g);border:3px solid var(--k);box-shadow:0 4px 0 var(--k);cursor:grab}
-.pz-sl input::-moz-range-thumb{width:30px;height:30px;border-radius:10px;background:var(--g);border:3px solid var(--k);box-shadow:0 4px 0 var(--k);cursor:grab}
-.pz-sl input:focus-visible::-webkit-slider-thumb{outline:3px solid #fff;outline-offset:3px}
-.pz-lb{display:flex;justify-content:space-between;margin-top:14px}
-.pz-lb button{border:0;background:none;color:#c9c9ff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:4px 0}
-.pz-lb button.on{color:#fff}
-.pz-stage{margin:46px auto 0;display:flex;justify-content:center;min-height:clamp(230px,24vw,300px)}
-.pz-key{display:block;text-decoration:none;color:var(--k);width:var(--w,100%);max-width:980px;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
-.pz-cap{display:block;height:100%;border-radius:clamp(22px,2.4vw,34px);background:linear-gradient(180deg,#f4f4f8,#b6b6c6);padding:12px 14px 30px;box-shadow:0 18px 0 #00007a,0 40px 60px rgba(0,0,40,.45);transition:transform .12s,box-shadow .12s}
-.pz-key:hover .pz-cap{transform:translateY(4px);box-shadow:0 14px 0 #00007a,0 34px 50px rgba(0,0,40,.45)}
-.pz-key.down .pz-cap{transform:translateY(14px);box-shadow:0 4px 0 #00007a,0 12px 24px rgba(0,0,40,.4)}
-.pz-top{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:clamp(190px,20vw,250px);border-radius:clamp(18px,2vw,28px);background:linear-gradient(170deg,#fff,#e6e6ee);padding:24px 28px;box-shadow:inset 0 -3px 8px rgba(0,0,60,.12)}
-.pz-leg{position:absolute;left:22px;top:16px;font-weight:800;font-size:15px;color:#666}
-.pz-tag{position:absolute;right:18px;top:14px;font-weight:800;font-size:12.5px;background:var(--g);color:var(--k);border-radius:99px;padding:3px 10px}
-.pz-name{display:block;font-weight:800;letter-spacing:-.045em;line-height:.95;font-size:clamp(34px,5.4vw,76px)}
-.pz-name i{font-style:normal;color:var(--b)}
-.pz-one{display:block;margin-top:12px;font-size:clamp(15px,1.4vw,18px);color:#444;max-width:30em}
-.pz-key.s0 .pz-name{font-size:clamp(28px,3vw,40px)}.pz-key.s0 .pz-one{font-size:15px}
-.pz-chips{list-style:none;margin:40px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px}
-.pz-chips li{border:1.5px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 16px;font-weight:700;font-size:15px;color:#fff;animation:pzIn .35s both}
-.pz-chips li.plus{background:#fff;color:var(--b);border-color:#fff}
-@keyframes pzIn{from{opacity:0;transform:translateY(8px)}}
-.pz-ctas{margin-top:34px;display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:center;align-items:center}
-.pz-ctas .btn{background:var(--g);color:var(--k);min-height:56px;font-size:17px}
-.pz-help{color:#fff;font-weight:700;text-decoration:none;opacity:.85}.pz-help:hover{opacity:1}
-.pz-more{margin:64px auto 0;max-width:1080px}
-.pz-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(20px,2vw,26px);letter-spacing:-.02em;color:#fff;border:2px solid #fff;border-radius:14px;padding:12px 20px;box-shadow:0 5px 0 #00007a}
-.pz-more summary::-webkit-details-marker{display:none}
-.pz-more summary::after{content:"+";font-size:1.2em;line-height:1}
-.pz-more[open] summary::after{content:"–"}
-.pz-more .mk{margin-top:26px}
-@media(max-width:640px){.pz-lb button{font-size:13px}.pz-key{max-width:100%}.pz-tag{display:none}.pz-key.s0{width:66%}.pz-key.s1{width:84%}.pz-top{padding:42px 16px 22px}.pz-leg{left:16px;top:12px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){.pz-key{transition:none}.pz-chips li{animation:none}}
+.sv2{padding:clamp(80px,10vw,140px) 0}
+.sv2 .ast{color:var(--g)}
+.sv2-hd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:end;margin-bottom:clamp(40px,5vw,70px)}
+.sv2-hd .lead{margin:0;color:#d6d6ff;max-width:26em;justify-self:end}
+.sv2-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(28px,4vw,64px);counter-reset:sv}
+.sv2-list li{counter-increment:sv;display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:22px 0 24px;border-top:1px solid rgba(255,255,255,.22)}
+.sv2-list li::before{content:counter(sv,decimal-leading-zero);grid-row:span 2;font-size:13px;font-weight:700;color:var(--g);padding-top:7px;letter-spacing:.04em}
+.sv2-list h3{margin:0;font-size:clamp(21px,1.9vw,27px);letter-spacing:-.03em;line-height:1.15;font-weight:800;transition:transform .25s}
+.sv2-list p{margin:0;font-size:15.5px;line-height:1.5;color:#cfd0ff;max-width:34em}
+.sv2-list li:hover h3{transform:translateX(6px)}
+.sv2-fm{margin-top:clamp(60px,7vw,100px)}
+.sv2-fl{margin:0 0 18px;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--g)}
+.sv2-fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid #fff}
+.sv2-fg article{padding:26px clamp(14px,2vw,30px) 8px 0;display:flex;flex-direction:column;gap:8px}
+.sv2-fg article+article{border-left:1px solid rgba(255,255,255,.22);padding-left:clamp(14px,2vw,30px)}
+.sv2-fg small{font-size:13px;font-weight:700;color:#c9c9ff}
+.sv2-fg h3{margin:0;font-size:clamp(24px,2.4vw,34px);letter-spacing:-.035em;line-height:1.05}
+.sv2-fg p{margin:0;font-size:15.5px;line-height:1.5;color:#d6d6ff}
+.sv2-fg a{margin-top:8px;font-weight:800;color:#fff;text-decoration:none;align-self:flex-start}
+.sv2-fg a:hover{color:var(--g)}
+.sv2-fg article.main h3{color:#fff}.sv2-fg article.main small{color:var(--g)}
+.sv2-help{margin:clamp(44px,5vw,64px) 0 0;text-align:center}
+.sv2-help a{display:inline-block;background:var(--g);color:var(--k);font-weight:800;text-decoration:none;border-radius:14px;padding:16px 24px}
+@media(max-width:820px){.sv2-hd{grid-template-columns:1fr}.sv2-hd .lead{justify-self:start}.sv2-list{grid-template-columns:1fr}.sv2-fg{grid-template-columns:1fr}.sv2-fg article+article{border-left:0;border-top:1px solid rgba(255,255,255,.22);padding-left:0}}
 
 .plans .wrap>.h2,.plans .wrap>.lead{text-align:center;margin-inline:auto}
 .pg{margin:52px auto 0;max-width:1160px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:clamp(14px,1.8vw,24px);align-items:stretch}
@@ -309,25 +294,18 @@ window.ESC_TRACK={ga4:'',pixel:''};
 .plans .note{margin-top:48px;display:grid;justify-items:center;gap:16px;text-align:center}
 @media(max-width:900px){.pg{grid-template-columns:1fr;max-width:560px}.pk .one{min-height:0}}
 </style>
-<section class="plans pz" id="planos">
+<section class="plans sv2" id="planos">
  <div class="wrap">
-  <p class="pz-ey">Planos</p>
-  <h2 class="h2" data-e="planos-1">Escolha o tamanho da tecla.</h2>
-  <p class="lead" data-e="planos-2">Quanto maior a tecla, mais a gente segura.</p>
-  <div class="pz-sl" role="radiogroup" aria-label="Tamanho da parceria">
-   <input type="range" id="pzr" min="0" max="2" step="1" value="2" aria-label="Tamanho da tecla" aria-valuetext="Marketing 360">
-   <div class="pz-lb"><button type="button" data-v="0">só o perfil</button><button type="button" data-v="1">as redes</button><button type="button" data-v="2">o marketing inteiro</button></div>
+  <div class="sv2-hd">
+   <h2 class="h2" data-e="planos-1">Nossos serviços<span class="ast">*</span></h2>
+   <p class="lead" data-e="planos-2">Um time inteiro de marketing, num lugar só. Você escolhe o quanto a gente segura.</p>
   </div>
-  <div class="pz-stage"><a class="pz-key" id="pzk" target="_blank" rel="noopener"><span class="pz-cap"><span class="pz-top"><span class="pz-leg" id="pzl"></span><span class="pz-tag" id="pzt"></span><span class="pz-name" id="pzn"></span><span class="pz-one" id="pzo"></span></span></span></a></div>
-  <ul class="pz-chips" id="pzc" aria-live="polite"></ul>
-  <div class="pz-ctas"><a class="btn" id="pzgo" target="_blank" rel="noopener"></a><a class="pz-help" href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Quero%20ajuda%20pra%20escolher%20o%20plano%20certo." target="_blank" rel="noopener" data-e="planos-5">Não sabe qual é a sua? A gente ajuda →</a></div>
-  <details class="pz-more"><summary data-e="planos-3">Prefere montar tecla por tecla?</summary>
-  <div class="mk"><p data-e="planos-4">12 teclas, um time só. Toca nas que a sua marca precisa e a gente monta a proposta.</p>
-   <div class="kb" id="kb" role="group" aria-label="Serviços da escolta"></div>
-   <div class="out" id="out" aria-live="polite"></div>
-   <div class="mkbar" id="mkbar" hidden><span id="mksel"></span><a class="btn" id="mkgo" target="_blank" rel="noopener">Quero essas teclas</a></div>
+  <ol class="sv2-list" id="svl"></ol>
+  <div class="sv2-fm">
+   <p class="sv2-fl" data-e="planos-3">Formatos de parceria</p>
+   <div class="sv2-fg" id="svf"></div>
   </div>
-  </details>
+  <p class="sv2-help"><a href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Quero%20ajuda%20pra%20escolher%20o%20formato%20certo." target="_blank" rel="noopener" data-e="planos-5">Não sabe por onde começar? A gente te ajuda a escolher →</a></p>
  </div>
 </section>
 
@@ -628,15 +606,7 @@ const SV=[
  {k:'Portfólio',s:'pra fechar negócio',w:'w6',d:'Portfólios e apresentações com conceito, texto e design: o material certo pra mostrar o seu trabalho e fechar negócio.',t:['Conceito','Texto','Design','Diagramação']},
  {k:'Podcast',s:'produção executiva',w:'w6',d:'Formato, pauta, convidados, captação, cortes e trailer, pra o projeto ter cara de marca.',t:['Formato e pauta','Captação','Cortes','Trailer']}
 ];
-const kb=$('kb'),out=$('out'),SEL=new Set();
-kb.innerHTML=SV.map((s,i)=>`<button type="button" class="key ${s.w}" data-i="${i}" aria-pressed="false"><span class="cap"><b>${esc(s.k)}</b><small>${esc(s.s)}</small></span></button>`).join('');
-out.innerHTML='<p class="hint">Toca numa tecla pra ver o que entra nela.</p>';
-function showSv(i){const s=SV[i];out.innerHTML=`<h3>${esc(s.k)}<span style="color:var(--b)">*</span></h3><div><p>${esc(s.d)}</p><ul>${s.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
-kb.addEventListener('click',e=>{const b=e.target.closest('.key');if(!b)return;const i=+b.dataset.i;
- if(SEL.has(i))SEL.delete(i);else SEL.add(i);b.setAttribute('aria-pressed',SEL.has(i));showSv(i);
- const ns=[...SEL].sort((a,b)=>a-b).map(j=>SV[j].k);$('mkbar').hidden=!ns.length;
- $('mksel').textContent=ns.length?`${ns.length} tecla${ns.length>1?'s':''}: ${ns.join(', ')}`:'';
- $('mkgo').href=wa('Oi, Escolta! Montei meu teclado no site e quero conversar sobre: '+ns.join(', ')+'.')});
+$('svl').innerHTML=SV.map(x=>`<li><h3>${esc(x.k)}</h3><p>${esc(x.d)}</p></li>`).join('');
 
 /* ---------- planos ---------- */
 const PL=[
@@ -644,21 +614,12 @@ const PL=[
  {kl:'enter ↵',k:'Social Media',tag:'Mensal',one:'Redes consistentes, bonitas e com cara de marca.',li:['Planejamento e calendário editorial','Posts e stories','Edição de vídeo (reels e cortes)','Copy, legendas e storytelling','Roteiros com bons ganchos (adicional)'],m:'Quero o plano de Social Media',bl:'Quero Social Media'},
  {kl:'tab',k:'Organização de Perfil',tag:'Pontual',one:'Seu perfil pronto pra ser encontrado e passar confiança.',li:['Bio e @ otimizados para a busca','Foto de perfil e logo','Destaques organizados','3 posts fixados','Agregador de links'],m:'Quero organizar meu perfil',bl:'Organizar meu perfil'}
 ];
-const PZ=[
- {kl:'tab',w:'44%',k:'Organização<br>de <i>Perfil</i>',t:'Pontual',one:'Seu perfil pronto pra ser encontrado e passar confiança.',c:['Bio e @ otimizados','Foto e logo','Destaques organizados','3 posts fixados','Link na bio'],m:'Quero organizar meu perfil',bl:'Organizar meu perfil'},
- {kl:'enter ↵',w:'68%',k:'Social <i>Media</i>',t:'Mensal',one:'Redes consistentes, bonitas e com cara de marca.',c:['Calendário editorial','Posts e stories','Reels e cortes','Copy e legendas','Roteiros (adicional)'],m:'Quero o plano de Social Media',bl:'Quero Social Media'},
- {kl:'espaço',w:'100%',k:'Marketing <i>360</i>',t:'O mais completo',one:'A marca inteira, de ponta a ponta: estratégia, conteúdo e execução.',c:['+ tudo do Social Media','Estratégia e campanhas','Tráfego pago','Design e direção criativa','Vídeo','Eventos','Podcast','Creators e UGC','Gestão do time'],m:'Quero o Marketing 360',bl:'Quero o Marketing 360'}
+const FM=[
+ {t:'O mais completo',k:'Marketing 360',d:'A marca inteira, de ponta a ponta: estratégia, conteúdo, mídia e execução, com uma pessoa só falando com você.',m:'Quero o Marketing 360',main:1},
+ {t:'Mensal',k:'Social Media',d:'Redes consistentes, bonitas e com cara de marca: calendário, posts, stories, reels e legendas.',m:'Quero o plano de Social Media'},
+ {t:'Pontual',k:'Organização de Perfil',d:'Bio, destaques, posts fixados e link na bio: o perfil pronto pra ser encontrado e passar confiança.',m:'Quero organizar meu perfil'}
 ];
-const pzr=$('pzr'),pzk=$('pzk');let pzv=-1;
-function pzSet(v,press){v=+v;if(v===pzv)return;pzv=v;const p=PZ[v];pzr.value=v;pzr.setAttribute('aria-valuetext',p.k.replace(/<[^>]+>/g,' ').replace(/\s+/g,' '));
- pzk.style.setProperty('--w',p.w);pzk.className='pz-key s'+v;$('pzl').textContent=p.kl;$('pzt').textContent=p.t;$('pzn').innerHTML=p.k;$('pzo').textContent=p.one;
- const href=wa('Oi, Escolta! '+p.m+'.');pzk.href=href;pzk.setAttribute('aria-label',p.bl);$('pzgo').href=href;$('pzgo').textContent=p.bl;
- $('pzc').innerHTML=p.c.map((x,i)=>`<li class="${x[0]==='+'?'plus':''}" style="animation-delay:${i*40}ms">${esc(x)}</li>`).join('');
- document.querySelectorAll('.pz-lb button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
- if(press){pzk.classList.add('down');setTimeout(()=>pzk.classList.remove('down'),160)}}
-pzr.addEventListener('input',()=>pzSet(pzr.value,1));
-document.querySelectorAll('.pz-lb button').forEach(b=>b.onclick=()=>pzSet(b.dataset.v,1));
-pzSet(2);
+$('svf').innerHTML=FM.map(f=>`<article class="${f.main?'main':''}"><small>${esc(f.t)}</small><h3>${esc(f.k)}</h3><p>${esc(f.d)}</p><a href="${wa('Oi, Escolta! '+f.m+'.')}" target="_blank" rel="noopener">Quero esse →</a></article>`).join('');
 
 /* ---------- resultados ---------- */
 const RS=[
