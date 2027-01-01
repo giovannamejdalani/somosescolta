@@ -108,7 +108,7 @@ label.f>span{display:block;font-size:12px;font-weight:700;color:var(--m);margin-
 .ag th{font-size:12px;font-weight:800;text-align:left;background:#fafaf7;position:sticky;top:0}
 .ag th.today{background:var(--g)}
 .ag td .it{cursor:grab;touch-action:pan-y;user-select:none}.ag .it.lift{opacity:.35}.it.ghost{font-size:12px;font-weight:700;padding:5px 7px;border-radius:8px;background:#eef0ff;border-left:3px solid var(--b);line-height:1.25;position:fixed;z-index:99;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.22);transform:rotate(-2deg);cursor:grabbing;opacity:.95}.ag td.drop{background:#e8ffe8;outline:2px dashed var(--b);outline-offset:-3px}body.dragging,body.dragging *{cursor:grabbing!important}
-.ag td.cl{font-weight:800;width:150px;background:#fafaf7;position:sticky;left:0}
+.ag td.cl{font-weight:800;width:150px;background:#fafaf7;position:sticky;left:0}.ag td.cl .rm{float:right;border:0;background:transparent;color:#999;font-size:17px;line-height:1;padding:0 2px;cursor:pointer;opacity:.5}.ag td.cl .rm:hover{opacity:1;color:#d11}.ag tr.add td{height:auto;padding:6px 8px}.ag tr.add button{border:1.5px dashed var(--b);background:transparent;color:var(--b);font-weight:800;border-radius:10px;padding:7px 12px;cursor:pointer;font-size:13px}
 .ag td{min-width:120px;height:86px}
 .ag .it{font-size:12px;font-weight:700;padding:5px 7px;border-radius:8px;background:#eef0ff;margin-bottom:5px;cursor:pointer;border-left:3px solid var(--b);line-height:1.25}
 .ag .it.feito{background:#e6ffe6;border-color:var(--gd);text-decoration:line-through;color:#3d6b45}
@@ -423,16 +423,26 @@ async function agendaView(m){
  const days=[...Array(7)].map((_,i)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+i);return iso(d)});
  const[ts,kAt]=await Promise.all([q(SB.from('tarefas').select('*').eq('area','social').gte('data',days[0]).lte('data',days[6]).order('criado_em')),isDona()?SB.from('contratos').select('cliente_id').eq('status','ativo').then(r=>r.data||[]):Promise.resolve([]),loadBase()]);
  const comK=new Set(kAt.map(k=>k.cliente_id).filter(Boolean));
- const cls=ST.clientes.filter(c=>c.status!=='encerrado'&&(c.areas.includes('social')||comK.has(c.id)||!c.areas.length||ts.some(t=>t.cliente_id===c.id)));
+ const naAgenda=c=>c.agenda===true||(c.agenda!==false&&c.status!=='encerrado'&&(c.areas.includes('social')||comK.has(c.id)||!c.areas.length||ts.some(t=>t.cliente_id===c.id)));
+ const cls=ST.clientes.filter(naAgenda),fora=ST.clientes.filter(c=>!naAgenda(c));
  const h=hoje(),dn=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
  const rows=[['','escolta*'],...cls.map(c=>[c.id,c.nome])];
  m.innerHTML=head('Agenda social media',`<div class="row"><button class="btn o sm" id="pw">← Semana</button><button class="btn o sm" id="hj">Hoje</button><button class="btn o sm" id="nw">Semana →</button></div>`)+
- `<p class="muted" style="margin:-8px 0 14px">Semana de ${fdate(days[0])} a ${fdate(days[6])}. Cada linha é um cliente. Clique no <b>+</b> de um dia pra agendar, e arraste uma tarefa pra mudar o dia.${isDona()?' Todo cliente novo e todo cliente com contrato ativo entra aqui sozinho.':''}</p>`+
- (rows.length?`<div class="ag"><table><thead><tr><th>Cliente</th>${days.map((d,i)=>`<th class="${d===h?'today':''}">${dn[i]} ${fdate(d)}</th>`).join('')}</tr></thead><tbody>${rows.map(([cid,cn])=>`<tr><td class="cl">${esc(cn)}</td>${days.map(d=>`<td data-cd="${d}" data-cc="${cid}">${ts.filter(t=>(t.cliente_id||'')===cid&&t.data===d).map(t=>`<div class="it${t.status==='feito'?' feito':''}" data-t="${t.id}" title="${esc(nome(P(t.responsavel)))}">${esc(t.tipo!=='tarefa'?t.tipo+' · ':'')}${esc(t.titulo)}</div>`).join('')}<button class="plus" data-c="${cid}" data-d="${d}" aria-label="Agendar">+</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum cliente com Social media ainda. Cadastre em <b>Clientes</b> e marque a área “Social media”.</div>');
+ `<p class="muted" style="margin:-8px 0 14px">Semana de ${fdate(days[0])} a ${fdate(days[6])}. Cada linha é um cliente. Clique no <b>+</b> de um dia pra agendar, e arraste uma tarefa pra mudar o dia.${isDona()?' Use <b>+ Adicionar cliente</b> no fim da tabela e o <b>×</b> ao lado do nome pra tirar da agenda (as tarefas continuam salvas).':''}</p>`+
+ (rows.length?`<div class="ag"><table><thead><tr><th>Cliente</th>${days.map((d,i)=>`<th class="${d===h?'today':''}">${dn[i]} ${fdate(d)}</th>`).join('')}</tr></thead><tbody>${rows.map(([cid,cn])=>`<tr><td class="cl">${cid&&isDona()?`<button class="rm" data-rm="${cid}" title="Tirar da agenda" aria-label="Tirar ${esc(cn)} da agenda">×</button>`:''}${esc(cn)}</td>${days.map(d=>`<td data-cd="${d}" data-cc="${cid}">${ts.filter(t=>(t.cliente_id||'')===cid&&t.data===d).map(t=>`<div class="it${t.status==='feito'?' feito':''}" data-t="${t.id}" title="${esc(nome(P(t.responsavel)))}">${esc(t.tipo!=='tarefa'?t.tipo+' · ':'')}${esc(t.titulo)}</div>`).join('')}<button class="plus" data-c="${cid}" data-d="${d}" aria-label="Agendar">+</button></td>`).join('')}</tr>`).join('')}${isDona()?`<tr class="add"><td class="cl" colspan="8"><button id="agAdd">+ Adicionar cliente</button></td></tr>`:''}</tbody></table></div>`:'<div class="empty">Nenhum cliente com Social media ainda. Cadastre em <b>Clientes</b> e marque a área “Social media”.</div>');
  const rl=()=>render('agenda');
  const mv=n=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);ST.agS=iso(d);rl()};
  $('#pw').onclick=()=>mv(-7);$('#nw').onclick=()=>mv(7);$('#hj').onclick=()=>{ST.agS=null;rl()};
  let dragged=false;
+ const ad=$('#agAdd');if(ad)ad.onclick=()=>{
+  modal('Adicionar cliente na agenda',(fora.length?fl('Cliente que já existe',sel('cid',[['','Escolher…'],...fora.map(c=>[c.id,c.nome])],'')):'')+fl(fora.length?'Ou cadastra um cliente novo':'Nome do cliente novo',inp('novo','','text','placeholder="Nome da marca"')),{saveTxt:'Adicionar',onSave:async f=>{
+   const nm=(f.novo||'').trim();
+   if(nm){await q(SB.from('clientes').insert({nome:nm,areas:['social'],status:'ativo',agenda:true}))}
+   else if(f.cid){await q(SB.from('clientes').update({agenda:true}).eq('id',f.cid))}
+   else{toast('Escolhe um cliente ou escreve o nome de um novo.',true);return false}
+   await loadBase();toast('Cliente na agenda ✓');rl()}})};
+ m.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=C(b.dataset.rm);if(!c||!confirm(`Tirar ${c.nome} da agenda? As tarefas continuam salvas e o cliente continua em Clientes.`))return;
+  await q(SB.from('clientes').update({agenda:false}).eq('id',c.id));await loadBase();toast(c.nome+' saiu da agenda');rl()});
  m.addEventListener('click',e=>{if(dragged){dragged=false;return}const p=e.target.closest('.plus');if(p){taskModal(null,rl,{area:'social',cliente_id:p.dataset.c,data:p.dataset.d,tipo:'post',responsavel:''});return}
   const it=e.target.closest('[data-t]');if(it)taskModal(ts.find(t=>t.id===it.dataset.t),rl)});
  const tdAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('.ag td[data-cd]')};
