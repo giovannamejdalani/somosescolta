@@ -240,6 +240,21 @@ window.ESC_TRACK={ga4:'',pixel:''};
 <!-- PLANOS -->
 <style>
 .plans{background:var(--b);color:#fff;padding:clamp(70px,9vw,130px) 0}
+.sv3{padding:clamp(80px,10vw,150px) 0}
+.sv3-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px 40px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.3);margin-bottom:clamp(30px,4vw,54px)}
+.sv3-ey{margin:0;font-size:14px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--g)}
+.sv3-ld{margin:0;color:#d6d6ff;font-size:17px;max-width:32em}
+.sv3-wall{font-size:clamp(36px,6.2vw,96px);line-height:1.02;letter-spacing:-.05em;font-weight:800}
+.sv3-wall a{color:#fff;text-decoration:none;white-space:nowrap;transition:color .2s,opacity .2s}
+.sv3-wall a sup{font-size:.34em;letter-spacing:0;font-weight:700;color:#9d9dff;vertical-align:.95em;margin-right:.12em}
+.sv3-wall i{font-style:normal;color:var(--g);font-size:.55em;vertical-align:.5em;margin:0 .22em 0 .1em}
+.sv3-wall:hover a{opacity:.35}
+.sv3-wall a:hover,.sv3-wall a:focus-visible{opacity:1;color:var(--g);outline:none}
+.sv3-wall a:hover sup,.sv3-wall a:focus-visible sup{color:var(--g)}
+.sv3-cap{min-height:3.2em;margin:clamp(26px,3vw,40px) 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:17px}
+.sv3-k{font-weight:800;color:#fff}.sv3-d{color:#d6d6ff}
+@media(hover:none){.sv3-cap{display:none}.sv3-wall:hover a{opacity:1}}
+@media(max-width:640px){.sv3-wall{line-height:1.1;font-size:clamp(28px,8.4vw,36px)}}
 .sv2{padding:clamp(80px,10vw,140px) 0}
 .sv2 .ast{color:var(--g)}
 .sv2-hd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:end;margin-bottom:clamp(40px,5vw,70px)}
@@ -294,15 +309,12 @@ window.ESC_TRACK={ga4:'',pixel:''};
 .plans .note{margin-top:48px;display:grid;justify-items:center;gap:16px;text-align:center}
 @media(max-width:900px){.pg{grid-template-columns:1fr;max-width:560px}.pk .one{min-height:0}}
 </style>
-<section class="plans sv2" id="planos">
+<section class="plans sv3" id="planos">
  <div class="wrap">
-  <div class="sv2-hd">
-   <h2 class="h2" data-e="planos-1">Nossos serviços<span class="ast">*</span></h2>
-   <p class="lead" data-e="planos-2">Um time inteiro de marketing, num lugar só. Toca no serviço e fala direto com a gente no WhatsApp.</p>
-  </div>
-  <ol class="sv2-list" id="svl"></ol>
-  </div>
-  <p class="sv2-help"><a href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Quero%20ajuda%20pra%20escolher%20o%20formato%20certo." target="_blank" rel="noopener" data-e="planos-5">Não sabe por onde começar? A gente te ajuda a escolher →</a></p>
+  <div class="sv3-hd"><p class="sv3-ey" data-e="planos-1">Nossos serviços</p><p class="sv3-ld" data-e="planos-2">Um time inteiro de marketing, num lugar só. Escolhe um e fala direto com a gente.</p></div>
+  <nav class="sv3-wall" id="svl" aria-label="Serviços da escolta"></nav>
+  <p class="sv3-cap" id="svc" aria-live="polite"><span class="sv3-k">Passa o mouse num serviço.</span><span class="sv3-d">Clicou, caiu no nosso WhatsApp.</span></p>
+  <p class="sv2-help"><a href="https://wa.me/5522997468874?text=Oi%2C%20Escolta!%20Quero%20ajuda%20pra%20escolher%20o%20servi%C3%A7o%20certo." target="_blank" rel="noopener" data-e="planos-5">Não sabe por onde começar? A gente te ajuda a escolher →</a></p>
  </div>
 </section>
 
@@ -603,7 +615,9 @@ const SV=[
  {k:'Portfólio',s:'pra fechar negócio',w:'w6',d:'Portfólios e apresentações com conceito, texto e design: o material certo pra mostrar o seu trabalho e fechar negócio.',t:['Conceito','Texto','Design','Diagramação']},
  {k:'Podcast',s:'produção executiva',w:'w6',d:'Formato, pauta, convidados, captação, cortes e trailer, pra o projeto ter cara de marca.',t:['Formato e pauta','Captação','Cortes','Trailer']}
 ];
-$('svl').innerHTML=SV.map(x=>`<li><a href="${wa('Oi, Escolta! Vim pelo site e quero saber mais sobre '+x.k+'.')}" target="_blank" rel="noopener"><h3>${esc(x.k)} <span class="go" aria-hidden="true">→</span></h3><p>${esc(x.d)}</p></a></li>`).join('');
+$('svl').innerHTML=SV.map((x,i)=>`<a href="${wa('Oi, Escolta! Vim pelo site e quero saber mais sobre '+x.k+'.')}" target="_blank" rel="noopener" data-i="${i}"><sup>${String(i+1).padStart(2,'0')}</sup>${esc(x.k)}</a>`).join('<i aria-hidden="true">*</i> ');
+{const cap=$('svc'),k0=cap.innerHTML,sh=e=>{const a=e.target.closest('a[data-i]');if(!a)return;const x=SV[+a.dataset.i];cap.innerHTML=`<span class="sv3-k">${esc(x.k)}</span><span class="sv3-d">${esc(x.d)}</span>`};
+ $('svl').addEventListener('mouseover',sh);$('svl').addEventListener('focusin',sh);$('svl').addEventListener('mouseleave',()=>cap.innerHTML=k0)}
 
 /* ---------- planos ---------- */
 const PL=[
